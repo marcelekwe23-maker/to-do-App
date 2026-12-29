@@ -1,0 +1,420 @@
+/* ============================================================================
+   1. GLOBAL RESET & BOX SIZING
+   ============================================================================ */
+/* 💡 What this rule does: Resets margins and padding, and applies border-box sizing across all HTML elements. */
+/* 🎯 Why it is supposed to be there: Eliminates browser inconsistencies and ensures padding does not expand element widths unexpectedly. */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ============================================================================
+   2. BODY & MODERN GRADIENT BACKGROUND
+   ============================================================================ */
+/* 💡 What this rule does: Applies the Plus Jakarta Sans font, deep dark-blue gradient background, and full viewport height. */
+/* 🎯 Why it is supposed to be there: Gives the entire webpage an ultra-clean, modern dark-mode aesthetic with vibrant contrast. */
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #0b1120 0%, #1e1b4b 50%, #0f172a 100%);
+  color: #f8fafc;
+  min-height: 100vh;
+  padding: 30px 15px;
+}
+
+/* ============================================================================
+   3. APP CONTAINER WRAPPER
+   ============================================================================ */
+/* 💡 What this rule does: Sets a maximum content width of 760px and centers the layout horizontally. */
+/* 🎯 Why it is supposed to be there: Keeps the application readable and balanced so it doesn't look stretched on ultra-wide desktop monitors. */
+.app-container {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* ============================================================================
+   4. HEADER & NEON BRANDING BADGE
+   ============================================================================ */
+/* 💡 What this rule does: Centers the title and subtitle with bottom spacing. */
+/* 🎯 Why it is supposed to be there: Creates visual hierarchy at the top of the interface. */
+.app-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+/* 💡 What this rule does: Creates a glowing emerald pill tag above the headline. */
+/* 🎯 Why it is supposed to be there: Highlights the Neon PostgreSQL cloud database stack right at first glance. */
+.logo-tag {
+  display: inline-block;
+  background: rgba(0, 229, 153, 0.15);
+  border: 1px solid #00e599;
+  color: #00e599;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 50px;
+  margin-bottom: 12px;
+}
+
+/* 💡 What this rule does: Sizes the main application heading boldly. */
+/* 🎯 Why it is supposed to be there: Clear focal point for the webpage. */
+.app-header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+/* 💡 What this rule does: Formats the subtitle with muted silver-blue color. */
+/* 🎯 Why it is supposed to be there: Secondary text that explains cloud persistence without competing with the heading. */
+.app-header p {
+  color: #94a3b8;
+  font-size: 0.95rem;
+}
+
+/* ============================================================================
+   5. TASK CREATION FORM CARD
+   ============================================================================ */
+/* 💡 What this rule does: Wraps the input form in an elevated card with soft border and shadow. */
+/* 🎯 Why it is supposed to be there: Separates the chore creation controls from the task list below. */
+.todo-form-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* 💡 What this rule does: Labels input fields in bold with accessible contrast. */
+/* 🎯 Why it is supposed to be there: Makes it easy for users to recognize required vs optional inputs. */
+.input-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 6px;
+}
+
+/* 💡 What this rule does: Styles text inputs with dark slate backgrounds, rounded corners, and clear text. */
+/* 🎯 Why it is supposed to be there: Makes typing comfortable and seamlessly blends with the dark theme. */
+.input-group input, .input-group textarea {
+  width: 100%;
+  padding: 10px 14px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  color: white;
+  font-family: inherit;
+  font-size: 0.95rem;
+  margin-bottom: 12px;
+}
+
+/* 💡 What this rule does: Lights up the input border with bright Neon green when focused. */
+/* 🎯 Why it is supposed to be there: Gives active visual feedback to users showing where their cursor currently is. */
+.input-group input:focus, .input-group textarea:focus {
+  outline: none;
+  border-color: #00e599;
+}
+
+/* 💡 What this rule does: Formats the primary submission button with an indigo background and hover state. */
+/* 🎯 Why it is supposed to be there: Clear Call-To-Action button to add new tasks to Neon. */
+.primary-btn {
+  background: #4f46e5;
+  color: white;
+  border: none;
+  padding: 11px 24px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.2s;
+}
+
+.primary-btn:hover {
+  background: #4338ca;
+}
+
+/* ============================================================================
+   6. TOOLBAR & FILTER BUTTONS
+   ============================================================================ */
+/* 💡 What this rule does: Aligns the filter tab buttons horizontally with spacing. */
+/* 🎯 Why it is supposed to be there: Organizes status filters into a tidy navigation strip. */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.filter-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+/* 💡 What this rule does: Styles unselected filter buttons with muted borders. */
+/* 🎯 Why it is supposed to be there: Makes inactive tabs subtle and uncluttered. */
+.filter-btn {
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #94a3b8;
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: all 0.2s;
+}
+
+/* 💡 What this rule does: Highlights the currently active filter with Neon green. */
+/* 🎯 Why it is supposed to be there: Instantly indicates which view (All, Pending, or Completed) is active. */
+.filter-btn.active {
+  background: #00e599;
+  color: #0b1120;
+  border-color: #00e599;
+}
+
+/* ============================================================================
+   7. TODO LIST & TASK ITEMS
+   ============================================================================ */
+/* 💡 What this rule does: Stacks todo cards in a vertical column with 12px gap. */
+/* 🎯 Why it is supposed to be there: Keeps the list organized and easy to scan vertically. */
+.todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 💡 What this rule does: Styles individual task cards with padding, border, and subtle hover lift. */
+/* 🎯 Why it is supposed to be there: Visually unifies a task's title, body, status, and action buttons into one neat card. */
+.todo-item {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  transition: all 0.2s ease;
+}
+
+.todo-item:hover {
+  border-color: #64748b;
+  transform: translateY(-2px);
+}
+
+/* 💡 What this rule does: Dims card opacity and strikes through text when status is 'completed'. */
+/* 🎯 Why it is supposed to be there: Provides immediate visual confirmation of finished chores. */
+.todo-item.completed {
+  background: #0f172a;
+  border-color: #1e293b;
+  opacity: 0.75;
+}
+
+.todo-item.completed .item-title {
+  text-decoration: line-through;
+  color: #64748b;
+}
+
+.item-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex: 1;
+}
+
+/* 💡 What this rule does: Enlarges the checkbox and gives it the Neon emerald accent color. */
+/* 🎯 Why it is supposed to be there: Makes toggling tasks easy to tap on mobile and click on desktop. */
+.status-checkbox {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: #00e599;
+  margin-top: 3px;
+}
+
+.item-content {
+  flex: 1;
+}
+
+.item-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-bottom: 3px;
+}
+
+.item-body {
+  font-size: 0.88rem;
+  color: #94a3b8;
+}
+
+/* 💡 What this rule does: Styles mini badges indicating 'pending' or 'completed' status. */
+/* 🎯 Why it is supposed to be there: Clearly displays task status at a glance. */
+.status-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  margin-left: 8px;
+}
+
+.pill-pending { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+.pill-completed { background: rgba(0, 229, 153, 0.2); color: #00e599; }
+
+/* ============================================================================
+   8. ACTION BUTTONS (Edit & Delete)
+   ============================================================================ */
+/* 💡 What this rule does: Positions the Edit and Delete buttons horizontally with spacing. */
+/* 🎯 Why it is supposed to be there: Keeps action controls aligned on the right side of the card. */
+.item-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* 💡 What this rule does: Styles action buttons with dark slate background, rounded corners, and smooth transitions. */
+/* 🎯 Why it is supposed to be there: Provides compact, clean interactive buttons for modifying tasks. */
+.action-btn {
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+/* 💡 What this rule does: Highlights action buttons when hovered. */
+/* 🎯 Why it is supposed to be there: Gives active feedback when the cursor passes over buttons. */
+.action-btn:hover {
+  background: #334155;
+  color: white;
+}
+
+/* 💡 What this rule does: Turns the Delete button red when hovered. */
+/* 🎯 Why it is supposed to be there: Serves as a standard visual warning that clicking will remove the task. */
+.btn-delete:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border-color: #ef4444;
+}
+
+/* ============================================================================
+   9. INLINE EDIT MODE (No Alert Popups!)
+   ============================================================================ */
+/* 💡 What this rule does: Expands the inline editing box to take full width inside the task card. */
+/* 🎯 Why it is supposed to be there: Ensures the editing fields have ample space for typing long titles or notes. */
+.card-edit-mode {
+  width: 100%;
+}
+
+/* 💡 What this rule does: Styles the in-place card editor container with an electric blue border. */
+/* 🎯 Why it is supposed to be there: Eliminates browser alert() and prompt() popups by editing right on the card! */
+.inline-edit-box {
+  background: #0f172a;
+  border: 1.5px solid #0ea5e9;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+/* 💡 What this rule does: Groups the label and input field with a bottom margin. */
+/* 🎯 Why it is supposed to be there: Keeps the title and body fields clearly separated. */
+.inline-field {
+  margin-bottom: 10px;
+}
+
+/* 💡 What this rule does: Styles the mini field labels in uppercase cyan blue. */
+/* 🎯 Why it is supposed to be there: Makes it instantly obvious which field is Title and which is Notes. */
+.inline-field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #38bdf8;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+/* 💡 What this rule does: Formats the inline text inputs and textareas with padding and contrast. */
+/* 🎯 Why it is supposed to be there: Makes editing fields prominent and easy to edit directly in the card. */
+.inline-input, .inline-textarea {
+  width: 100%;
+  padding: 8px 12px;
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  color: white;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+/* 💡 What this rule does: Outlines the active inline input with electric blue when focused. */
+/* 🎯 Why it is supposed to be there: Visual cue showing which field is actively being typed into. */
+.inline-input:focus, .inline-textarea:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+/* 💡 What this rule does: Aligns the Cancel and Save buttons to the bottom-right of the inline edit box. */
+/* 🎯 Why it is supposed to be there: Standard UX pattern for form action controls. */
+.inline-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* 💡 What this rule does: Formats the Cancel button with a subtle border. */
+/* 🎯 Why it is supposed to be there: Allows users to dismiss edit mode without saving changes. */
+.btn-cancel {
+  background: transparent;
+  color: #94a3b8;
+  border: 1px solid #475569;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+
+/* 💡 What this rule does: Styles the Save Changes button in emerald green. */
+/* 🎯 Why it is supposed to be there: Prominent CTA to persist edits to Neon PostgreSQL via PUT. */
+.btn-save {
+  background: #10b981;
+  color: white;
+  border: none;
+  padding: 6px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+/* 💡 What this rule does: Formats inline validation errors in soft red text. */
+/* 🎯 Why it is supposed to be there: Warns users if the title was left blank without using alert() popups. */
+.inline-error {
+  color: #f87171;
+  font-size: 0.82rem;
+  margin-bottom: 8px;
+}
+
+/* ============================================================================
+   10. TOAST NOTIFICATIONS (Non-blocking modern alerts)
+   ============================================================================ */
+/* 💡 What this rule does: Floats feedback toasts at the bottom-right corner of the window. */
+/* 🎯 Why it is supposed to be there: Replaces annoying alert() boxes with smooth in-page status notices. */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  z-index: 9999;
+}

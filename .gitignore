@@ -1,0 +1,7 @@
+# 💡 What this line does: Tells Git to ignore the large 'node_modules/' folder.
+# 🎯 Why it is supposed to be there: Third-party dependencies are huge and should not clutter GitHub; they are re-downloaded with 'npm install'.
+node_modules
+
+# 💡 What this line does: Tells Git to ignore your local secret '.env' file.
+# 🎯 Why it is supposed to be there: CRITICAL SECURITY REQUIREMENT! Keeps your secret Neon database credentials completely hidden from public view.
+.env

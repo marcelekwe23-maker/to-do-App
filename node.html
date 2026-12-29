@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Full-Stack Neon Todo App - Step-by-Step Code-Along Blueprint</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-light: #eef2ff;
+      --secondary: #0ea5e9;
+      --secondary-light: #f0f9ff;
+      --accent: #10b981;
+      --accent-light: #ecfdf5;
+      --neon: #00e599;
+      --warning: #f59e0b;
+      --warning-light: #fffbeb;
+      --danger: #ef4444;
+      --danger-light: #fef2f2;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --code-bg: #0b1120;
+      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+      --shadow-hover: 0 16px 30px -8px rgba(79, 70, 229, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 50%, #fef3c7 100%);
+      color: var(--text-main);
+      line-height: 1.65;
+      padding: 20px 15px 80px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    /* Top Navigation */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.92rem;
+      background: #ffffff;
+      padding: 8px 16px;
+      border-radius: 50px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--primary-light);
+      transform: translateX(-3px);
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, #0b1120 0%, #1e1b4b 50%, #0f172a 100%);
+      color: white;
+      border-radius: var(--radius);
+      padding: 45px 30px;
+      text-align: center;
+      box-shadow: 0 15px 30px rgba(79, 70, 229, 0.3);
+      margin-bottom: 35px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(0, 229, 153, 0.15);
+      border: 1px solid #00e599;
+      color: #00e599;
+      padding: 5px 14px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin-bottom: 15px;
+    }
+
+    .hero-banner h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+
+    .hero-banner p {
+      font-size: 1.15rem;
+      color: #cbd5e1;
+      max-width: 750px;
+      margin: 0 auto;
+    }
+
+    /* Step Cards */
+    .step-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 36px;
+      margin-bottom: 35px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .step-card:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .step-title-group h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .step-title-group span {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Callouts */
+    .info-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--secondary);
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 18px 0;
+      font-size: 0.95rem;
+    }
+
+    .tip-box {
+      background: #ecfdf5;
+      border-left: 4px solid var(--accent);
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 18px 0;
+      font-size: 0.95rem;
+      color: #065f46;
+    }
+
+    /* Code Blocks & Copy */
+    .code-wrapper {
+      background: var(--code-bg);
+      border-radius: 12px;
+      margin: 20px 0;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      box-shadow: var(--shadow);
+    }
+
+    .code-header {
+      background: #131d33;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .code-filename {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.82rem;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .code-filename::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #00e599;
+    }
+
+    .copy-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    pre {
+      padding: 18px 20px;
+      overflow-x: auto;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: #e2e8f0;
+    }
+
+    /* Syntax Highlighting */
+    .kw { color: #f472b6; font-weight: 600; }
+    .fn { color: #60a5fa; }
+    .str { color: #34d399; }
+    .num { color: #fbbf24; }
+    .sql { color: #38bdf8; font-weight: 700; }
+    .cm { color: #94a3b8 !important; font-style: italic; font-weight: 500; }
+    .prop { color: #a78bfa; }
+
+    /* Distinct HTML & CSS syntax colors to differentiate code from comments */
+    .tag { color: #f87171; font-weight: 700; }
+    .attr { color: #38bdf8; font-weight: 600; }
+    .selector { color: #c084fc; font-weight: 700; }
+    .css-prop { color: #60a5fa; font-weight: 600; }
+    .css-val { color: #34d399; }
+
+    /* Interactive Live Sandbox Demo */
+    .demo-container {
+      background: #ffffff;
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    }
+
+    .todo-input-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr auto;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .todo-input-grid { grid-template-columns: 1fr; }
+    }
+
+    .todo-input-grid input, .todo-input-grid textarea {
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .add-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 22px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .add-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .todo-list-ui {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .todo-card-ui {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      transition: all 0.2s;
+    }
+
+    .todo-card-ui.completed {
+      background: #f1f5f9;
+      opacity: 0.8;
+    }
+
+    .todo-card-ui.completed .todo-title-ui {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .todo-badge-pending {
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .todo-badge-completed {
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .action-btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .act-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: white;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .act-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .act-delete:hover {
+      background: #fee2e2;
+      color: #dc2626;
+      border-color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Top navigation bar -->
+    <div class="top-bar">
+      <a href="note.html" class="back-btn">
+        <span>←</span> Back to Backend Guide
+      </a>
+      <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">
+        PROJECT BLUEPRINT: Full-Stack Neon Todo App
+      </span>
+    </div>
+
+    <!-- Hero Banner -->
+    <header class="hero-banner">
+      <span class="hero-badge">🚀 COMPLETE CODE-ALONG BLUEPRINT</span>
+      <h1>Full-Stack Todo List with Neon PostgreSQL</h1>
+      <p>
+        Build a real, database-backed Todo application with <strong>Title, Body, and Status (Pending &amp; Completed)</strong>, 
+        featuring <strong>in-place inline editing (no alert popups)</strong> with <code>PUT</code>, and deploy it to <strong>Vercel</strong> with <strong>Zero CORS issues</strong>!
+      </p>
+    </header>
+
+
+    <!-- STEP 1: PROJECT DIRECTORY & TREE -->
+    <section class="step-card">
+      <div class="step-header">
+        <div class="step-num">1</div>
+        <div class="step-title-group">
+          <h2>Unified Project Architecture</h2>
+          <span>How files are organized under one roof</span>
+        </div>
+      </div>
+
+      <p>
+        Instead of managing two disconnected repositories, our app is kept together in a unified folder. 
+        Express serves the static frontend from <code>public/</code> and provides the REST API at <code>/api/todos</code>:
+      </p>
+
+      <div class="code-wrapper">
+        <div class="code-header">
+          <span class="code-filename">Project Structure</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>todo-app/
+├── server.js            <span class="cm"># Express API &amp; Static server</span>
+├── package.json         <span class="cm"># Dependencies &amp; start script</span>
+├── .env                 <span class="cm"># Secret DATABASE_URL (Local only)</span>
+├── .gitignore           <span class="cm"># Ignores node_modules &amp; .env</span>
+├── vercel.json          <span class="cm"># Vercel serverless routing</span>
+│
+├── public/              <span class="cm"># FRONTEND (Served by Express)</span>
+│   ├── index.html       <span class="cm"># HTML5 UI skeleton</span>
+│   ├── style.css        <span class="cm"># Modern styles &amp; transitions</span>
+│   └── script.js        <span class="cm"># Frontend JavaScript with fetch()</span>
+│
+└── database/
+    └── db.js            <span class="cm"># Neon PostgreSQL connection client</span></code></pre>
+      </div>
+
+      <div class="tip-box">
+        <strong>Why this architecture is amazing:</strong> Because the HTML, CSS, JavaScript, and Express API share the <strong>exact same domain and port</strong>, browsers will <em>never</em> trigger CORS (Cross-Origin Resource Sharing) errors!
+      </div>
+    </section>
+
+
+    <!-- STEP 2: NEON DATABASE SCHEMA -->
+    <section class="step-card">
+      <div class="step-header">
+        <div class="step-num">2</div>
+        <div class="step-title-group">
+          <h2>Neon Database Setup (PostgreSQL)</h2>
+          <span>Creating the table in Neon's Cloud SQL Editor</span>
+        </div>
+      </div>
+
+      <p>
+        Log into your free account at <a href="https://neon.tech" target="_blank" style="color: var(--primary); font-weight: 700;">neon.tech</a>, open the <strong>SQL Editor</strong> tab, and run this statement:
+      </p>
+
+      <div class="code-wrapper">
+        <div class="code-header">
+          <span class="code-filename">Neon SQL Editor ➔ schema.sql</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="sql">CREATE TABLE IF NOT EXISTS</span> todos (
+  <span class="cm">-- 💡 What this line does: Creates a new table named 'todos' only if it doesn't exist yet.</span>
+  <span class="cm">-- 🎯 Why it is supposed to be there: Prevents errors if you accidentally run this script more than once.</span>
+
+  <span class="prop">id</span> <span class="sql">SERIAL PRIMARY KEY</span>,
+  <span class="cm">-- 💡 What this line does: Sets up an auto-counting integer (1, 2, 3...) as the unique identifier.</span>
+  <span class="cm">-- 🎯 Why it is supposed to be there: Gives every task a unique ID so we can edit or delete that specific task.</span>
+
+  <span class="prop">title</span> <span class="sql">VARCHAR(255) NOT NULL</span>,
+  <span class="cm">-- 💡 What this line does: Stores a text title up to 255 characters, and forbids empty null values.</span>
+  <span class="cm">-- 🎯 Why it is supposed to be there: Every todo requires a headline so the user knows what needs to be done.</span>
+
+  <span class="prop">body</span> <span class="sql">TEXT</span>,
+  <span class="cm">-- 💡 What this line does: Holds unlimited descriptive text notes for the task.</span>
+  <span class="cm">-- 🎯 Why it is supposed to be there: Allows users to add extra steps, URLs, or reminders to any task.</span>
+
+  <span class="prop">status</span> <span class="sql">VARCHAR(20) DEFAULT</span> <span class="str">'pending'</span>,
+  <span class="cm">-- 💡 What this line does: Stores the completion state, automatically defaulting new tasks to 'pending'.</span>
+  <span class="cm">-- 🎯 Why it is supposed to be there: Tracks whether the chore is still 'pending' or marked 'completed'.</span>
+
+  <span class="prop">created_at</span> <span class="sql">TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>
+  <span class="cm">-- 💡 What this line does: Automatically saves the exact date and second the task was created.</span>
+  <span class="cm">-- 🎯 Why it is supposed to be there: Allows us to order tasks chronologically (ORDER BY id DESC) so newest show first.</span>
+);
+<span class="cm">-- 💡 What this line does: Semicolon ends the SQL statement.</span>
+<span class="cm">-- 🎯 Why it is supposed to be there: PostgreSQL requires semicolons to mark the end of commands.</span></code></pre>
+      </div>
+
+      <h3 style="margin: 20px 0 10px; font-size: 1.15rem; color: var(--text-main);">🔑 How to Get Your Connection String from Neon</h3>
+      <p style="margin-bottom: 12px;">Follow these easy steps inside your Neon account:</p>
+      
+      <ol style="margin-left: 22px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
+        <li>
+          <strong>Open Your Project Dashboard:</strong> Go to <a href="https://console.neon.tech" target="_blank" style="color: var(--primary); font-weight: 700;">console.neon.tech</a> and click on your project name.
+        </li>
+        <li>
+          <strong>Find the "Connection Details" Box:</strong> Right in the center of your <strong>Dashboard (Overview)</strong> tab, you'll see a card titled <strong>"Connect to your database"</strong> or <strong>"Connection Details"</strong>.
+        </li>
+        <li>
+          <strong>Select the ".env" Tab / Dropdown:</strong> Neon provides quick toggles (<em>psql, Node.js, .env</em>). Click on <strong>.env</strong>!
+        </li>
+        <li>
+          <strong>Check "Show Password":</strong> Click the <strong>"Show password"</strong> checkbox so Neon reveals your actual secret password instead of dots or <code>YOUR_PASSWORD</code> placeholder.
+        </li>
+        <li>
+          <strong>Click the Copy Button (📋):</strong> Click the copy icon in the corner. Neon will copy the full string directly to your clipboard!
+        </li>
+      </ol>
+
+      <div class="tip-box" style="margin-bottom: 16px;">
+        <strong>💡 Forgot your password?</strong> In the left sidebar of Neon, click <strong>Roles</strong> ➔ click the 3 dots (<code>...</code>) next to <code>neondb_owner</code> ➔ click <strong>"Reset password"</strong> to get a brand new one in 1 second!
+      </div>
+
+      <p>
+        Now create a file named <code>.env</code> in your project's root folder and paste your connection string inside:
+      </p>
+
+      <div class="code-wrapper">
+        <div class="code-header">
+          <span class="code-filename">.env (Local Secret)</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="cm"># 💡 What this line does: Stores your secret PostgreSQL connection URL in an environment variable.</span>
+<span class="cm"># 🎯 Why it is supposed to be there: Keeps passwords hidden from public GitHub repositories so your database stays safe!</span>
+DATABASE_URL=postgresql://neondb_owner:YOUR_PASSWORD@ep-cool-butterfly.us-east-2.aws.neon.tech/neondb?sslmode=require</code></pre>
+      </div>
+    </section>
+
+
+    <!-- STEP 3: PACKAGE.JSON & DEPENDENCIES -->
+    <section class="step-card">
+      <div class="step-header">
+        <div class="step-num">3</div>
+        <div class="step-title-group">
+          <h2>Project Dependencies (<code>package.json</code>)</h2>
+          <span>Configuring Node.js, Express, and Neon driver</span>
+        </div>
+      </div>
+
+      <p>
+        In your terminal, run:
+      </p>
+      <div class="code-wrapper">
+        <div class="code-header">
+          <span class="code-filename">Terminal Commands</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="cm"># 💡 What this line does: Creates a default package.json configuration file instantly without asking questions.</span>
+<span class="cm"># 🎯 Why it is supposed to be there: Initializes your folder as an official Node.js project.</span>
+npm init -y
+
+<span class="cm"># 💡 What this line does: Downloads Express (server), Dotenv (.env loader), and Neon's serverless Postgres driver.</span>
+<span class="cm"># 🎯 Why it is supposed to be there: Gives your project the pre-built code packages needed to build an API and connect to Neon.</span>
+npm install express dotenv @neondatabase/serverless</code></pre>
+      </div>
+
+      <p>Here is your complete <code>package.json</code> file with every line explained:</p>
+
+      <div class="code-wrapper">
+        <div class="code-header">
+          <span class="code-filename">package.json</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>{
+  <span class="prop">"name"</span>: <span class="str">"neon-todo-app"</span>,
+  <span class="cm">// 💡 What this line does: Sets the unique package name for this project.</span>
+  <span class="cm">// 🎯 Why it is supposed to be there: Identifies your app in the Node.js ecosystem.</span>
+
+  <span class="prop">"version"</span>: <span class="str">"1.0.0"</span>,
+  <span class="cm">// 💡 What this line does: Tracks the current release version of your code.</span>
+  <span class="cm">// 🎯 Why it is supposed to be there: Good developer practice to track updates and releases.</span>
+
+  <span class="prop">"description"</span>: <span class="str">"Full-stack Todo List with Neon Postgres &amp; Express"</span>,
+  <span class="cm">// 💡 What this line does: A short summary of what this application does.</span>
+  <span class="cm">// 🎯 Why it is supposed to be there: Helps other developers understand the project purpose quickly.</span>
+
+  <span class="prop">"main"</span>: <span class="str">"server.js"</span>,
+  <span class="cm">// 💡 What this line does: Declares 'server.js' as the main entry file of your application.</span>
+  <span class="cm">// 🎯 Why it is supposed to be there: Tells Node and Vercel which file to launch first when starting the app.</span>
+
+  <span class="prop">"scripts"</span>: {
+    <span class="prop">"start"</span>: <span class="str">"node server.js"</span>
+    <span class="cm">// 💡 What this line does: Creates a command shortcut named 'start' that runs 'node server.js'.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Allows hosting platforms like Vercel to launch your server automatically with 'npm start'.</span>
+  },
+  <span class="cm">// 🔒 Closes the scripts object</span>
+
+  <span class="prop">"dependencies"</span>: {
+    <span class="prop">"@neondatabase/serverless"</span>: <span class="str">"^0.10.4"</span>,
+    <span class="cm">// 💡 What this line does: Lists the official Neon PostgreSQL cloud driver package.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Enables fast, serverless SQL queries over HTTPS to Neon without connection drops.</span>
+
+    <span class="prop">"dotenv"</span>: <span class="str">"^16.4.7"</span>,
+    <span class="cm">// 💡 What this line does: Lists the dotenv library.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Required so Node.js can read your secret DATABASE_URL from your local .env file.</span>
+
+    <span class="prop">"express"</span>: <span class="str">"^4.21.2"</span>
+    <span class="cm">// 💡 What this line does: Lists the Express.js framework.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Core web server library used to create API routes and serve frontend files.</span>
+  }
+  <span class="cm">// 🔒 Closes the dependencies object</span>
+}
+<span class="cm">// 🔒 Closes the package.json root object</span></code></pre>
+      </div>
+    </section>
+    <!-- STEP 4: DATABASE CONNECTION (database/db.js) -->
+    <section class="step-card">
+      <div class="step-header">
+        <div class="step-num">4</div>
+        <div class="step-title-group">
+          <h2>The Database Connection (<code>database/db.js</code>)</h2>
+          <span>Modular connection client for Neon</span>
+        </div>
+      </div>
+
+      <p>
+        Create a folder called <code>database/</code> and place <code>db.js</code> inside it. 
+        Here is every single line explained with what it does and why it is supposed to be there:
+      </p>
+
+      <div class="code-wrapper">
+        <div class="code-header">
+          <span class="code-filename">database/db.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="kw">require</span>(<span class="str">'dotenv'</span>).<span class="fn">config</span>();
+<span class="cm">// 💡 What this line does:</span>
+<span class="cm">// Loads the 'dotenv' library and executes its .config() function to read the local '.env' file.</span>
+<span class="cm">// 🎯 Why it is supposed to be there:</span>
+<span class="cm">// Without this line, Node.js cannot read your secret '.env' file, which means</span>
+<span class="cm">// process.env.DATABASE_URL would be undefined and your server could not connect to Neon.</span>
+
+<span class="kw">const</span> { neon } = <span class="kw">require</span>(<span class="str">'@neondatabase/serverless'</span>);
+<span class="cm">// 💡 What this line does:</span>
+<span class="cm">// Imports the official 'neon' connection helper from the '@neondatabase/serverless' package.</span>
+<span class="cm">// 🎯 Why it is supposed to be there:</span>
+<span class="cm">// Neon is a cloud database. This official driver is required because it allows our server</span>
+<span class="cm">// to send fast, secure SQL queries over HTTP without dealing with traditional TCP pooling headaches.</span>
+
+<span class="kw">if</span> (!process.env.DATABASE_URL) {
+<span class="cm">// 💡 What this line does:</span>
+<span class="cm">// An 'if' statement checking whether the DATABASE_URL environment variable is missing, empty, or undefined.</span>
+<span class="cm">// 🎯 Why it is supposed to be there:</span>
+<span class="cm">// Acts as an early safety check. It detects missing credentials before database queries run and fail.</span>
+
+  console.<span class="fn">error</span>(<span class="str">'❌ WARNING: DATABASE_URL is missing! Please make sure your .env file has your connection string.'</span>);
+  <span class="cm">// 💡 What this line does:</span>
+  <span class="cm">// Prints a clear, red warning message in your terminal console.</span>
+  <span class="cm">// 🎯 Why it is supposed to be there:</span>
+  <span class="cm">// Gives you an instant, friendly reminder of what went wrong so you don't have to guess why queries aren't working.</span>
+}
+<span class="cm">// 🔒 Closes the if statement block</span>
+
+<span class="kw">const</span> sql = <span class="fn">neon</span>(process.env.DATABASE_URL || <span class="str">''</span>);
+<span class="cm">// 💡 What this line does:</span>
+<span class="cm">// Calls the neon() function with our secret connection string and stores the query tool in a variable called 'sql'.</span>
+<span class="cm">// 🎯 Why it is supposed to be there:</span>
+<span class="cm">// This 'sql' tool is what actually executes our database commands (like sql`SELECT * FROM todos`).</span>
+<span class="cm">// The '|| ""' fallback prevents the app from crashing immediately if the variable hasn't loaded yet.</span>
+
+module.exports = sql;
+<span class="cm">// 💡 What this line does:</span>
+<span class="cm">// Exports the 'sql' query tool using Node's CommonJS module system.</span>
+<span class="cm">// 🎯 Why it is supposed to be there:</span>
+<span class="cm">// Allows 'server.js' to import this tool with require('./database/db') so our API routes</span>
+<span class="cm">// can run database queries without writing duplicate connection code.</span></code></pre>
+      </div>
+    </section>
+
+
+    <!-- STEP 5: BACKEND SERVER & FULL CRUD WITH EDIT (server.js) -->
+    <section class="step-card">
+      <div class="step-header">
+        <div class="step-num">5</div>
+        <div class="step-title-group">
+          <h2>The Express Server (<code>server.js</code>)</h2>
+          <span>Complete REST API supporting Title &amp; Body editing</span>
+        </div>
+      </div>
+
+      <p>
+        Notice how the <code>PUT /api/todos/:id</code> route handles <strong>both status toggles AND title/body updates</strong> using SQL <code>COALESCE()</code>:
+      </p>
+
+      <div class="code-wrapper">
+        <div class="code-header">
+          <span class="code-filename">server.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="kw">const</span> express = <span class="kw">require</span>(<span class="str">'express'</span>);
+<span class="cm">// 💡 What this line does: Imports the Express framework.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Provides tools to create an HTTP web server and handle API routes.</span>
+
+<span class="kw">const</span> path = <span class="kw">require</span>(<span class="str">'path'</span>);
+<span class="cm">// 💡 What this line does: Imports Node.js's built-in file path resolution tool.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Allows us to safely locate the 'public' directory across Windows, Mac, and Linux.</span>
+
+<span class="kw">const</span> sql = <span class="kw">require</span>(<span class="str">'./database/db'</span>);
+<span class="cm">// 💡 What this line does: Imports our Neon database query function from './database/db.js'.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Gives server.js the ability to execute SQL commands directly against Neon.</span>
+
+<span class="kw">const</span> app = <span class="fn">express</span>();
+<span class="cm">// 💡 What this line does: Initializes an Express application instance.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Acts as the central hub where all routes and middleware are registered.</span>
+
+<span class="kw">const</span> PORT = process.env.PORT || <span class="num">3000</span>;
+<span class="cm">// 💡 What this line does: Sets the network port, using Vercel's dynamic process.env.PORT or defaulting to 3000 locally.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Defines the computer's 'door number' where clients connect to reach the server.</span>
+
+<span class="cm">// 1. Middleware: Parse incoming JSON request bodies</span>
+app.<span class="fn">use</span>(express.<span class="fn">json</span>());
+<span class="cm">// 💡 What this line does: Parses raw incoming JSON request bodies into JavaScript objects attached to req.body.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Without this, req.body is undefined when frontend sends JSON data.</span>
+
+<span class="cm">// 2. Middleware: Serve static frontend files from /public folder</span>
+app.<span class="fn">use</span>(express.<span class="fn">static</span>(path.<span class="fn">join</span>(__dirname, <span class="str">'public'</span>)));
+<span class="cm">// 💡 What this line does: Serves all HTML, CSS, and JS files stored in the 'public' folder automatically.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Allows browsers to load the frontend from the exact same origin, eliminating CORS issues!</span>
+
+<span class="cm">/* ==========================================================================
+   ROUTE 1: GET /api/todos ➔ Fetch all todos
+   ========================================================================== */</span>
+app.<span class="fn">get</span>(<span class="str">'/api/todos'</span>, <span class="kw">async</span> (req, res) =&gt; {
+<span class="cm">// 💡 What this line does: Registers an HTTP GET route at '/api/todos'.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Gives clients an endpoint to retrieve the list of chores.</span>
+
+  <span class="kw">try</span> {
+  <span class="cm">// 💡 What this line does: Starts a try block to handle database operations safely.</span>
+  <span class="cm">// 🎯 Why it is supposed to be there: Catches network or SQL errors without crashing the entire server.</span>
+
+    <span class="kw">const</span> todos = <span class="kw">await</span> <span class="fn">sql</span>`SELECT * FROM todos ORDER BY id DESC`;
+    <span class="cm">// 💡 What this line does: Asynchronously executes the SQL SELECT query to grab all tasks, newest first.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Retrieves our tasks stored in Neon PostgreSQL cloud.</span>
+
+    res.<span class="fn">json</span>(todos);
+    <span class="cm">// 💡 What this line does: Sends the retrieved array of tasks back to the browser formatted as JSON.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Supplies the frontend script with the task list to render on screen.</span>
+
+  } <span class="kw">catch</span> (err) {
+  <span class="cm">// 💡 What this line does: Catches any errors thrown during database query execution.</span>
+  <span class="cm">// 🎯 Why it is supposed to be there: Prevents unhandled promise rejection crashes.</span>
+
+    console.<span class="fn">error</span>(<span class="str">'Error fetching todos:'</span>, err);
+    <span class="cm">// 💡 What this line does: Logs the error details into the terminal console.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Helps the developer troubleshoot database connection problems.</span>
+
+    res.<span class="fn">status</span>(<span class="num">500</span>).<span class="fn">json</span>({ error: <span class="str">'Failed to fetch tasks'</span> });
+    <span class="cm">// 💡 What this line does: Sends HTTP 500 (Internal Server Error) status code and an error message to client.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Informs the browser that something went wrong on the server side.</span>
+  }
+  <span class="cm">// 🔒 Closes the try/catch block</span>
+});
+<span class="cm">// 🔒 Closes the GET /api/todos route handler</span>
+
+<span class="cm">/* ==========================================================================
+   ROUTE 2: POST /api/todos ➔ Add new todo (title, body)
+   ========================================================================== */</span>
+app.<span class="fn">post</span>(<span class="str">'/api/todos'</span>, <span class="kw">async</span> (req, res) =&gt; {
+<span class="cm">// 💡 What this line does: Registers an HTTP POST route at '/api/todos'.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Gives clients an endpoint to submit and save a new task.</span>
+
+  <span class="kw">try</span> {
+    <span class="kw">const</span> { title, body } = req.body;
+    <span class="cm">// 💡 What this line does: Extracts 'title' and 'body' from the incoming request JSON object.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Unpacks the user's submitted task details.</span>
+
+    <span class="kw">if</span> (!title || !title.<span class="fn">trim</span>()) {
+    <span class="cm">// 💡 What this line does: Validates that 'title' is provided and not just blank spaces.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Prevents users from saving empty, nameless tasks into the database.</span>
+
+      <span class="kw">return</span> res.<span class="fn">status</span>(<span class="num">400</span>).<span class="fn">json</span>({ error: <span class="str">'Title is required'</span> });
+      <span class="cm">// 💡 What this line does: Stops execution and returns HTTP 400 (Bad Request) status.</span>
+      <span class="cm">// 🎯 Why it is supposed to be there: Informs the client why the task could not be created.</span>
+    }
+    <span class="cm">// 🔒 Closes the validation if block</span>
+
+    <span class="kw">const</span> newTodo = <span class="kw">await</span> <span class="fn">sql</span>`
+      INSERT INTO todos (title, body, status)
+      VALUES (${title.<span class="fn">trim</span>()}, ${body ? body.<span class="fn">trim</span>() : <span class="str">''</span>}, 'pending')
+      RETURNING *
+    `;
+    <span class="cm">// 💡 What this line does: Inserts the new row into Neon with status 'pending' and returns the inserted row.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Persists the task and retrieves its generated ID number.</span>
+
+    res.<span class="fn">status</span>(<span class="num">201</span>).<span class="fn">json</span>(newTodo[<span class="num">0</span>]);
+    <span class="cm">// 💡 What this line does: Sends HTTP 201 (Created) status code and the created task object back to the browser.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Confirms successful creation so frontend can update immediately.</span>
+
+  } <span class="kw">catch</span> (err) {
+    <span class="cm">// 💡 What this line does: Catches any database or network errors that occurred while inserting.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Protects the server from crashing if Neon is temporarily unreachable.</span>
+
+    console.<span class="fn">error</span>(<span class="str">'Error adding todo:'</span>, err);
+    <span class="cm">// 💡 What this line does: Logs the exact error message into the terminal.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Gives the backend developer debugging details.</span>
+
+    res.<span class="fn">status</span>(<span class="num">500</span>).<span class="fn">json</span>({ error: <span class="str">'Failed to create task'</span> });
+    <span class="cm">// 💡 What this line does: Responds with HTTP status 500 and a JSON error message.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Informs the browser that a server-side error occurred.</span>
+  }
+  <span class="cm">// 🔒 Closes the try/catch block</span>
+});
+<span class="cm">// 🔒 Closes the POST /api/todos route handler</span>
+
+<span class="cm">/* ==========================================================================
+   ROUTE 3: PUT /api/todos/:id ➔ Edit title, body, OR toggle status
+   ========================================================================== */</span>
+app.<span class="fn">put</span>(<span class="str">'/api/todos/:id'</span>, <span class="kw">async</span> (req, res) =&gt; {
+<span class="cm">// 💡 What this line does: Registers an HTTP PUT route with URL parameter ':id'.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Gives clients an endpoint to update existing tasks.</span>
+
+  <span class="kw">try</span> {
+    <span class="kw">const</span> { id } = req.params;
+    <span class="cm">// 💡 What this line does: Reads the task ID number from the URL path.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Identifies which specific task row to update.</span>
+
+    <span class="kw">const</span> { title, body, status } = req.body;
+    <span class="cm">// 💡 What this line does: Extracts updated title, body, or status from the request payload.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Receives the user's edits.</span>
+
+    <span class="kw">const</span> updated = <span class="kw">await</span> <span class="fn">sql</span>`
+      UPDATE todos
+      SET 
+        title = COALESCE(${title !== undefined ? title.<span class="fn">trim</span>() : <span class="kw">null</span>}, title),
+        body = COALESCE(${body !== undefined ? body.<span class="fn">trim</span>() : <span class="kw">null</span>}, body),
+        status = COALESCE(${status !== undefined ? status : <span class="kw">null</span>}, status)
+      WHERE id = ${id}
+      RETURNING *
+    `;
+    <span class="cm">// 💡 What this line does: Uses SQL COALESCE() to update whichever fields were passed while preserving the others.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Allows editing title/body without wiping out status, and toggling status without wiping out title!</span>
+
+    <span class="kw">if</span> (updated.length === <span class="num">0</span>) {
+    <span class="cm">// 💡 What this line does: Checks if any row was found and updated.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Handles cases where an invalid ID was requested.</span>
+
+      <span class="kw">return</span> res.<span class="fn">status</span>(<span class="num">404</span>).<span class="fn">json</span>({ error: <span class="str">'Task not found'</span> });
+      <span class="cm">// 💡 What this line does: Returns HTTP 404 (Not Found) if the ID does not exist.</span>
+      <span class="cm">// 🎯 Why it is supposed to be there: Notifies the client that no task with this ID was found in Neon.</span>
+    }
+
+    res.<span class="fn">json</span>(updated[<span class="num">0</span>]);
+    <span class="cm">// 💡 What this line does: Sends back the updated task object.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Frontend receives confirmation and updated values.</span>
+
+  } <span class="kw">catch</span> (err) {
+    <span class="cm">// 💡 What this line does: Catches any errors thrown during update execution.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Keeps the server running smoothly without crashing.</span>
+
+    console.<span class="fn">error</span>(<span class="str">'Error updating todo:'</span>, err);
+    <span class="cm">// 💡 What this line does: Logs update error details to the server console.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Assists debugging.</span>
+
+    res.<span class="fn">status</span>(<span class="num">500</span>).<span class="fn">json</span>({ error: <span class="str">'Failed to update task'</span> });
+    <span class="cm">// 💡 What this line does: Sends HTTP 500 error response to the client.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Lets the frontend know the update could not be completed.</span>
+  }
+  <span class="cm">// 🔒 Closes the try/catch block</span>
+});
+<span class="cm">// 🔒 Closes the PUT /api/todos/:id route handler</span>
+
+<span class="cm">/* ==========================================================================
+   ROUTE 4: DELETE /api/todos/:id ➔ Remove a task
+   ========================================================================== */</span>
+app.<span class="fn">delete</span>(<span class="str">'/api/todos/:id'</span>, <span class="kw">async</span> (req, res) =&gt; {
+<span class="cm">// 💡 What this line does: Registers an HTTP DELETE route with URL parameter ':id'.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Gives clients an endpoint to delete tasks.</span>
+
+  <span class="kw">try</span> {
+    <span class="kw">const</span> { id } = req.params;
+    <span class="cm">// 💡 What this line does: Extracts the task ID from the URL parameters.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Tells Neon which specific task row to delete.</span>
+
+    <span class="kw">const</span> result = <span class="kw">await</span> <span class="fn">sql</span>`DELETE FROM todos WHERE id = ${id} RETURNING id`;
+    <span class="cm">// 💡 What this line does: Deletes the task row matching that ID from Neon.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Removes unwanted tasks permanently.</span>
+    
+    <span class="kw">if</span> (result.length === <span class="num">0</span>) {
+    <span class="cm">// 💡 What this line does: Checks if any row was found and removed.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Detects if the ID was already deleted or doesn't exist.</span>
+
+      <span class="kw">return</span> res.<span class="fn">status</span>(<span class="num">404</span>).<span class="fn">json</span>({ error: <span class="str">'Task not found'</span> });
+      <span class="cm">// 💡 What this line does: Returns HTTP 404 (Not Found).</span>
+      <span class="cm">// 🎯 Why it is supposed to be there: Tells the client the requested task was not found.</span>
+    }
+
+    res.<span class="fn">json</span>({ message: <span class="str">'Task deleted successfully'</span> });
+    <span class="cm">// 💡 What this line does: Sends a success confirmation message.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Tells frontend the task was successfully deleted.</span>
+
+  } <span class="kw">catch</span> (err) {
+    <span class="cm">// 💡 What this line does: Catches any deletion errors.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Prevents server crashes on bad requests or network blips.</span>
+
+    console.<span class="fn">error</span>(<span class="str">'Error deleting todo:'</span>, err);
+    <span class="cm">// 💡 What this line does: Outputs the deletion error to the console.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Aids troubleshooting.</span>
+
+    res.<span class="fn">status</span>(<span class="num">500</span>).<span class="fn">json</span>({ error: <span class="str">'Failed to delete task'</span> });
+    <span class="cm">// 💡 What this line does: Sends HTTP 500 to the client.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Confirms to client that server couldn't delete the record.</span>
+  }
+  <span class="cm">// 🔒 Closes the try/catch block</span>
+});
+<span class="cm">// 🔒 Closes the DELETE /api/todos/:id route handler</span>
+
+<span class="cm">// Start server locally</span>
+app.<span class="fn">listen</span>(PORT, () =&gt; {
+  console.<span class="fn">log</span>(`🚀 Server listening at http://localhost:${PORT}`);
+});
+<span class="cm">// 💡 What this line does: Tells Express to start listening on the designated PORT.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Activates the server so it can receive incoming web requests.</span>
+
+module.exports = app;
+<span class="cm">// 💡 What this line does: Exports the Express app instance.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Required by Vercel serverless functions to run server.js in the cloud.</span></code></pre>
+      </div>
+    </section>
+
+
+    <!-- STEP 6: FRONTEND HTML (public/index.html) -->
+    <section class="step-card">
+      <div class="step-header">
+        <div class="step-num">6</div>
+        <div class="step-title-group">
+          <h2>Frontend HTML (<code>public/index.html</code>)</h2>
+          <span>Clean, modern UI markup with title, body, and status filters</span>
+        </div>
+      </div>
+
+      <div class="code-wrapper">
+        <div class="code-header">
+          <span class="code-filename">public/index.html</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code id="code-index-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+  &lt;title&gt;Neon Todo App | Full-Stack PostgreSQL&lt;/title&gt;
+  &lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;
+  &lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;
+  &lt;link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"&gt;
+  &lt;link rel="stylesheet" href="style.css" /&gt;
+&lt;/head&gt;
+
+&lt;!-- 💡 What this line does: Opens the body section containing all visible elements shown to the user. --&gt;
+&lt;!-- 🎯 Why it is supposed to be there: Standard container for all interactive page elements. --&gt;
+&lt;body&gt;
+
+  &lt;!-- 💡 What this line does: Centers the application on the screen with a maximum width limit of 760px. --&gt;
+  &lt;!-- 🎯 Why it is supposed to be there: Keeps the user interface readable and prevents it from stretching too wide. --&gt;
+  &lt;div class="app-container"&gt;
+
+    &lt;!-- 💡 What this line does: Top banner containing the Neon database badge and application headline. --&gt;
+    &lt;!-- 🎯 Why it is supposed to be there: Establishes strong branding and explains what database technology powers this app. --&gt;
+    &lt;header class="app-header"&gt;
+
+      &lt;!-- 💡 What this line does: Small pill badge highlighting the Neon PostgreSQL and Express backend stack. --&gt;
+      &lt;!-- 🎯 Why it is supposed to be there: Immediately lets anyone viewing your project know it is a real cloud-backed full-stack app. --&gt;
+      &lt;div class="logo-tag"&gt;⚡ NEON POSTGRESQL + EXPRESS&lt;/div&gt;
+
+      &lt;!-- 💡 What this line does: Main page title heading (h1). --&gt;
+      &lt;!-- 🎯 Why it is supposed to be there: Primary heading for semantic HTML and SEO. --&gt;
+      &lt;h1&gt;My Supercharged Todo List&lt;/h1&gt;
+
+      &lt;!-- 💡 What this line does: Subtitle paragraph describing cloud persistence. --&gt;
+      &lt;!-- 🎯 Why it is supposed to be there: Informs visitors that chores are saved permanently in the cloud, not wiped on refresh. --&gt;
+      &lt;p&gt;Persisted permanently in the cloud with Neon Serverless DB&lt;/p&gt;
+
+    &lt;!-- 🔒 Closes the app-header banner --&gt;
+    &lt;/header&gt;
+
+    &lt;!-- 💡 What this line does: Form allowing users to input and submit a new task. --&gt;
+    &lt;!-- 🎯 Why it is supposed to be there: Captures user input and allows both clicking 'Add' and pressing Enter to submit. --&gt;
+    &lt;form id="todo-form" class="todo-form-card"&gt;
+
+      &lt;!-- 💡 What this line does: Form group container for the required task title. --&gt;
+      &lt;!-- 🎯 Why it is supposed to be there: Neatly pairs the label and text input together with clean spacing. --&gt;
+      &lt;div class="input-group"&gt;
+        &lt;!-- 💡 What this line does: Accessible text label pointing to the task title input field. --&gt;
+        &lt;!-- 🎯 Why it is supposed to be there: Essential for usability and accessibility screen readers. --&gt;
+        &lt;label for="task-title"&gt;Task Title *&lt;/label&gt;
+
+        &lt;!-- 💡 What this line does: Text input box where the user types what chore needs to be done. --&gt;
+        &lt;!-- 🎯 Why it is supposed to be there: Collects the required task headline; marked 'required' to block empty submissions. --&gt;
+        &lt;input type="text" id="task-title" placeholder="e.g. Build Vercel Project" required autocomplete="off" /&gt;
+      &lt;/div&gt;
+
+      &lt;!-- 💡 What this line does: Form group container for optional task notes/description. --&gt;
+      &lt;!-- 🎯 Why it is supposed to be there: Provides a structured place to type extra context or steps. --&gt;
+      &lt;div class="input-group"&gt;
+        &lt;!-- 💡 What this line does: Text label for the notes input field. --&gt;
+        &lt;!-- 🎯 Why it is supposed to be there: Informs the user that adding notes is optional. --&gt;
+        &lt;label for="task-body"&gt;Notes / Details (Optional)&lt;/label&gt;
+
+        &lt;!-- 💡 What this line does: Text input box where the user types descriptions, steps, or URLs. --&gt;
+        &lt;!-- 🎯 Why it is supposed to be there: Collects detailed notes that populate the task's 'body' column in Neon. --&gt;
+        &lt;input type="text" id="task-body" placeholder="e.g. Deploy with vercel.json &amp; test endpoints" autocomplete="off" /&gt;
+      &lt;/div&gt;
+
+      &lt;!-- 💡 What this line does: Action button that submits the form. --&gt;
+      &lt;!-- 🎯 Why it is supposed to be there: Triggers the form submission event which executes our addTodo() JavaScript function. --&gt;
+      &lt;button type="submit" id="add-btn" class="primary-btn"&gt;➕ Add Task&lt;/button&gt;
+
+    &lt;!-- 🔒 Closes the todo-form --&gt;
+    &lt;/form&gt;
+
+    &lt;!-- 💡 What this line does: Toolbar holding the status filter tabs and real-time task counters. --&gt;
+    &lt;!-- 🎯 Why it is supposed to be there: Allows users to quickly switch views between All, Pending, and Completed chores. --&gt;
+    &lt;div class="toolbar"&gt;
+      &lt;div class="filter-tabs"&gt;
+        &lt;!-- 💡 What this line does: Filter button showing all tasks, displaying live count in a span. --&gt;
+        &lt;!-- 🎯 Why it is supposed to be there: Lets user see their entire task list at once. --&gt;
+        &lt;button type="button" class="filter-btn active" data-filter="all"&gt;All (&lt;span id="count-all"&gt;0&lt;/span&gt;)&lt;/button&gt;
+
+        &lt;!-- 💡 What this line does: Filter button showing only pending/unfinished chores. --&gt;
+        &lt;!-- 🎯 Why it is supposed to be there: Helps users focus on chores that still need attention. --&gt;
+        &lt;button type="button" class="filter-btn" data-filter="pending"&gt;Pending (&lt;span id="count-pending"&gt;0&lt;/span&gt;)&lt;/button&gt;
+
+        &lt;!-- 💡 What this line does: Filter button showing only completed tasks. --&gt;
+        &lt;!-- 🎯 Why it is supposed to be there: Gives users satisfaction reviewing what has been accomplished. --&gt;
+        &lt;button type="button" class="filter-btn" data-filter="completed"&gt;Completed (&lt;span id="count-completed"&gt;0&lt;/span&gt;)&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;!-- 💡 What this line does: Dynamic container element where JavaScript injects task cards into the DOM. --&gt;
+    &lt;!-- 🎯 Why it is supposed to be there: Acts as the target container where renderTodos() renders tasks fetched from Neon. --&gt;
+    &lt;div id="todo-list" class="todo-list"&gt;
+      &lt;!-- 💡 What this line does: Temporary loading placeholder message shown before data arrives from Neon. --&gt;
+      &lt;!-- 🎯 Why it is supposed to be there: Informs visitors that the app is actively connecting to the cloud database. --&gt;
+      &lt;div class="empty-state"&gt;Loading tasks from Neon Cloud...&lt;/div&gt;
+    &lt;/div&gt;
+
+  &lt;!-- 🔒 Closes app-container --&gt;
+  &lt;/div&gt;
+
+  &lt;!-- 💡 What this line does: Loads our frontend JavaScript script ('script.js') at the bottom of the body. --&gt;
+  &lt;!-- 🎯 Why it is supposed to be there: Ensures all HTML elements are loaded first so JavaScript can safely bind event listeners. --&gt;
+  &lt;script src="script.js"&gt;&lt;/script&gt;
+
+&lt;!-- 🔒 Closes body and html tags --&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </section>
+
+
+    <!-- STEP 7: FRONTEND CSS (public/style.css) -->
+    <section class="step-card">
+      <div class="step-header">
+        <div class="step-num">7</div>
+        <div class="step-title-group">
+          <h2>Frontend CSS (<code>public/style.css</code>)</h2>
+          <span>Vibrant styling, completed strike-throughs, and inline card editing (zero alert popups)</span>
+        </div>
+      </div>
+
+      <div class="code-wrapper">
+        <div class="code-header">
+          <span class="code-filename">public/style.css</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code id="code-style-css">/* ============================================================================
+   1. GLOBAL RESET & BOX SIZING
+   ============================================================================ */
+/* 💡 What this rule does: Resets margins and padding, and applies border-box sizing across all HTML elements. */
+/* 🎯 Why it is supposed to be there: Eliminates browser inconsistencies and ensures padding does not expand element widths unexpectedly. */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ============================================================================
+   2. BODY & MODERN GRADIENT BACKGROUND
+   ============================================================================ */
+/* 💡 What this rule does: Applies the Plus Jakarta Sans font, deep dark-blue gradient background, and full viewport height. */
+/* 🎯 Why it is supposed to be there: Gives the entire webpage an ultra-clean, modern dark-mode aesthetic with vibrant contrast. */
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #0b1120 0%, #1e1b4b 50%, #0f172a 100%);
+  color: #f8fafc;
+  min-height: 100vh;
+  padding: 30px 15px;
+}
+
+/* ============================================================================
+   3. APP CONTAINER WRAPPER
+   ============================================================================ */
+/* 💡 What this rule does: Sets a maximum content width of 760px and centers the layout horizontally. */
+/* 🎯 Why it is supposed to be there: Keeps the application readable and balanced so it doesn't look stretched on ultra-wide desktop monitors. */
+.app-container {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* ============================================================================
+   4. HEADER & NEON BRANDING BADGE
+   ============================================================================ */
+/* 💡 What this rule does: Centers the title and subtitle with bottom spacing. */
+/* 🎯 Why it is supposed to be there: Creates visual hierarchy at the top of the interface. */
+.app-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+/* 💡 What this rule does: Creates a glowing emerald pill tag above the headline. */
+/* 🎯 Why it is supposed to be there: Highlights the Neon PostgreSQL cloud database stack right at first glance. */
+.logo-tag {
+  display: inline-block;
+  background: rgba(0, 229, 153, 0.15);
+  border: 1px solid #00e599;
+  color: #00e599;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 50px;
+  margin-bottom: 12px;
+}
+
+/* 💡 What this rule does: Sizes the main application heading boldly. */
+/* 🎯 Why it is supposed to be there: Clear focal point for the webpage. */
+.app-header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+/* 💡 What this rule does: Formats the subtitle with muted silver-blue color. */
+/* 🎯 Why it is supposed to be there: Secondary text that explains cloud persistence without competing with the heading. */
+.app-header p {
+  color: #94a3b8;
+  font-size: 0.95rem;
+}
+
+/* ============================================================================
+   5. TASK CREATION FORM CARD
+   ============================================================================ */
+/* 💡 What this rule does: Wraps the input form in an elevated card with soft border and shadow. */
+/* 🎯 Why it is supposed to be there: Separates the chore creation controls from the task list below. */
+.todo-form-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* 💡 What this rule does: Labels input fields in bold with accessible contrast. */
+/* 🎯 Why it is supposed to be there: Makes it easy for users to recognize required vs optional inputs. */
+.input-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 6px;
+}
+
+/* 💡 What this rule does: Styles text inputs with dark slate backgrounds, rounded corners, and clear text. */
+/* 🎯 Why it is supposed to be there: Makes typing comfortable and seamlessly blends with the dark theme. */
+.input-group input, .input-group textarea {
+  width: 100%;
+  padding: 10px 14px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  color: white;
+  font-family: inherit;
+  font-size: 0.95rem;
+  margin-bottom: 12px;
+}
+
+/* 💡 What this rule does: Lights up the input border with bright Neon green when focused. */
+/* 🎯 Why it is supposed to be there: Gives active visual feedback to users showing where their cursor currently is. */
+.input-group input:focus, .input-group textarea:focus {
+  outline: none;
+  border-color: #00e599;
+}
+
+/* 💡 What this rule does: Formats the primary submission button with an indigo background and hover state. */
+/* 🎯 Why it is supposed to be there: Clear Call-To-Action button to add new tasks to Neon. */
+.primary-btn {
+  background: #4f46e5;
+  color: white;
+  border: none;
+  padding: 11px 24px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.2s;
+}
+
+.primary-btn:hover {
+  background: #4338ca;
+}
+
+/* ============================================================================
+   6. TOOLBAR & FILTER BUTTONS
+   ============================================================================ */
+/* 💡 What this rule does: Aligns the filter tab buttons horizontally with spacing. */
+/* 🎯 Why it is supposed to be there: Organizes status filters into a tidy navigation strip. */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.filter-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+/* 💡 What this rule does: Styles unselected filter buttons with muted borders. */
+/* 🎯 Why it is supposed to be there: Makes inactive tabs subtle and uncluttered. */
+.filter-btn {
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #94a3b8;
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: all 0.2s;
+}
+
+/* 💡 What this rule does: Highlights the currently active filter with Neon green. */
+/* 🎯 Why it is supposed to be there: Instantly indicates which view (All, Pending, or Completed) is active. */
+.filter-btn.active {
+  background: #00e599;
+  color: #0b1120;
+  border-color: #00e599;
+}
+
+/* ============================================================================
+   7. TODO LIST & TASK ITEMS
+   ============================================================================ */
+/* 💡 What this rule does: Stacks todo cards in a vertical column with 12px gap. */
+/* 🎯 Why it is supposed to be there: Keeps the list organized and easy to scan vertically. */
+.todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 💡 What this rule does: Styles individual task cards with padding, border, and subtle hover lift. */
+/* 🎯 Why it is supposed to be there: Visually unifies a task's title, body, status, and action buttons into one neat card. */
+.todo-item {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  transition: all 0.2s ease;
+}
+
+.todo-item:hover {
+  border-color: #64748b;
+  transform: translateY(-2px);
+}
+
+/* 💡 What this rule does: Dims card opacity and strikes through text when status is 'completed'. */
+/* 🎯 Why it is supposed to be there: Provides immediate visual confirmation of finished chores. */
+.todo-item.completed {
+  background: #0f172a;
+  border-color: #1e293b;
+  opacity: 0.75;
+}
+
+.todo-item.completed .item-title {
+  text-decoration: line-through;
+  color: #64748b;
+}
+
+.item-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex: 1;
+}
+
+/* 💡 What this rule does: Enlarges the checkbox and gives it the Neon emerald accent color. */
+/* 🎯 Why it is supposed to be there: Makes toggling tasks easy to tap on mobile and click on desktop. */
+.status-checkbox {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: #00e599;
+  margin-top: 3px;
+}
+
+.item-content {
+  flex: 1;
+}
+
+.item-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-bottom: 3px;
+}
+
+.item-body {
+  font-size: 0.88rem;
+  color: #94a3b8;
+}
+
+/* 💡 What this rule does: Styles mini badges indicating 'pending' or 'completed' status. */
+/* 🎯 Why it is supposed to be there: Clearly displays task status at a glance. */
+.status-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  margin-left: 8px;
+}
+
+.pill-pending { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+.pill-completed { background: rgba(0, 229, 153, 0.2); color: #00e599; }
+
+/* ============================================================================
+   8. ACTION BUTTONS (Edit & Delete)
+   ============================================================================ */
+/* 💡 What this rule does: Positions the Edit and Delete buttons horizontally with spacing. */
+/* 🎯 Why it is supposed to be there: Keeps action controls aligned on the right side of the card. */
+.item-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* 💡 What this rule does: Styles action buttons with dark slate background, rounded corners, and smooth transitions. */
+/* 🎯 Why it is supposed to be there: Provides compact, clean interactive buttons for modifying tasks. */
+.action-btn {
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+/* 💡 What this rule does: Highlights action buttons when hovered. */
+/* 🎯 Why it is supposed to be there: Gives active feedback when the cursor passes over buttons. */
+.action-btn:hover {
+  background: #334155;
+  color: white;
+}
+
+/* 💡 What this rule does: Turns the Delete button red when hovered. */
+/* 🎯 Why it is supposed to be there: Serves as a standard visual warning that clicking will remove the task. */
+.btn-delete:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border-color: #ef4444;
+}
+
+/* ============================================================================
+   9. INLINE EDIT MODE (No Alert Popups!)
+   ============================================================================ */
+/* 💡 What this rule does: Expands the inline editing box to take full width inside the task card. */
+/* 🎯 Why it is supposed to be there: Ensures the editing fields have ample space for typing long titles or notes. */
+.card-edit-mode {
+  width: 100%;
+}
+
+/* 💡 What this rule does: Styles the in-place card editor container with an electric blue border. */
+/* 🎯 Why it is supposed to be there: Eliminates browser alert() and prompt() popups by editing right on the card! */
+.inline-edit-box {
+  background: #0f172a;
+  border: 1.5px solid #0ea5e9;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+/* 💡 What this rule does: Groups the label and input field with a bottom margin. */
+/* 🎯 Why it is supposed to be there: Keeps the title and body fields clearly separated. */
+.inline-field {
+  margin-bottom: 10px;
+}
+
+/* 💡 What this rule does: Styles the mini field labels in uppercase cyan blue. */
+/* 🎯 Why it is supposed to be there: Makes it instantly obvious which field is Title and which is Notes. */
+.inline-field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #38bdf8;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+/* 💡 What this rule does: Formats the inline text inputs and textareas with padding and contrast. */
+/* 🎯 Why it is supposed to be there: Makes editing fields prominent and easy to edit directly in the card. */
+.inline-input, .inline-textarea {
+  width: 100%;
+  padding: 8px 12px;
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  color: white;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+/* 💡 What this rule does: Outlines the active inline input with electric blue when focused. */
+/* 🎯 Why it is supposed to be there: Visual cue showing which field is actively being typed into. */
+.inline-input:focus, .inline-textarea:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+/* 💡 What this rule does: Aligns the Cancel and Save buttons to the bottom-right of the inline edit box. */
+/* 🎯 Why it is supposed to be there: Standard UX pattern for form action controls. */
+.inline-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* 💡 What this rule does: Formats the Cancel button with a subtle border. */
+/* 🎯 Why it is supposed to be there: Allows users to dismiss edit mode without saving changes. */
+.btn-cancel {
+  background: transparent;
+  color: #94a3b8;
+  border: 1px solid #475569;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+
+/* 💡 What this rule does: Styles the Save Changes button in emerald green. */
+/* 🎯 Why it is supposed to be there: Prominent CTA to persist edits to Neon PostgreSQL via PUT. */
+.btn-save {
+  background: #10b981;
+  color: white;
+  border: none;
+  padding: 6px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+/* 💡 What this rule does: Formats inline validation errors in soft red text. */
+/* 🎯 Why it is supposed to be there: Warns users if the title was left blank without using alert() popups. */
+.inline-error {
+  color: #f87171;
+  font-size: 0.82rem;
+  margin-bottom: 8px;
+}
+
+/* ============================================================================
+   10. TOAST NOTIFICATIONS (Non-blocking modern alerts)
+   ============================================================================ */
+/* 💡 What this rule does: Floats feedback toasts at the bottom-right corner of the window. */
+/* 🎯 Why it is supposed to be there: Replaces annoying alert() boxes with smooth in-page status notices. */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  z-index: 9999;
+}</code></pre>
+      </div>
+    </section>
+
+
+    <!-- STEP 8: FRONTEND JAVASCRIPT & FETCH (public/script.js) -->
+    <section class="step-card">
+      <div class="step-header">
+        <div class="step-num">8</div>
+        <div class="step-title-group">
+          <h2>Frontend JavaScript (<code>public/script.js</code>)</h2>
+          <span>Full async/await fetch functions with in-place inline editing (zero alert popups)</span>
+        </div>
+      </div>
+
+      <p>
+        Here is the complete frontend script with <code>addTodo()</code>, <code>toggleStatus()</code>, and <strong>in-place inline editing</strong>:
+      </p>
+
+      <div class="tip-box" style="margin: 16px 0;">
+        <strong>✨ Pure Inline Card Editing (No Alert / Prompt Popups):</strong> 
+        When the user clicks the <strong>✏️ Edit</strong> button on any task card, 
+        the card dynamically switches to <strong>inline edit mode</strong>. 
+        Both the <strong>Title</strong> and <strong>Notes / Body</strong> become editable text inputs directly on the task card! 
+        Clicking <strong>💾 Save Changes</strong> triggers <code>saveInlineEdit(id)</code> which sends a <code>PUT /api/todos/:id</code> request to Neon PostgreSQL, 
+        and clicking <strong>✕ Cancel</strong> restores the original view without modifying anything. 
+        Zero browser <code>alert()</code> or <code>prompt()</code> popups are ever displayed!
+      </div>
+
+      <div class="code-wrapper">
+        <div class="code-header">
+          <span class="code-filename">public/script.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="cm">// Current global state</span>
+<span class="kw">let</span> todos = [];
+<span class="cm">// 💡 What this line does: Creates an empty array variable to hold our task objects in browser memory.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Acts as the local cache so we can filter and re-render tasks quickly.</span>
+
+<span class="kw">let</span> currentFilter = <span class="str">'all'</span>;
+<span class="cm">// 💡 What this line does: Stores which filter tab is active ('all', 'pending', or 'completed').</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Tells the render function which tasks to show on screen.</span>
+
+<span class="cm">// On initial page load: fetch all todos</span>
+document.<span class="fn">addEventListener</span>(<span class="str">'DOMContentLoaded'</span>, () =&gt; {
+<span class="cm">// 💡 What this line does: Waits for the HTML document structure to finish loading.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Ensures buttons and lists exist before JavaScript tries to manipulate them.</span>
+
+  <span class="fn">loadTodos</span>();
+  <span class="cm">// 💡 What this line does: Calls our load function to fetch tasks from Neon.</span>
+  <span class="cm">// 🎯 Why it is supposed to be there: Populates the screen immediately when a visitor opens the app.</span>
+
+  <span class="fn">setupEventListeners</span>();
+  <span class="cm">// 💡 What this line does: Hooks up form submit and filter click listeners.</span>
+  <span class="cm">// 🎯 Why it is supposed to be there: Allows users to interact with buttons and forms.</span>
+});
+<span class="cm">// 🔒 Closes the DOMContentLoaded listener</span>
+
+<span class="cm">/* ==========================================================================
+   1. FETCH: GET ALL TODOS
+   ========================================================================== */</span>
+<span class="kw">async</span> <span class="kw">function</span> <span class="fn">loadTodos</span>() {
+<span class="cm">// 💡 What this line does: Defines an asynchronous function to fetch tasks from Express.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Groups our task retrieval logic so we can call it anytime data changes.</span>
+
+  <span class="kw">try</span> {
+    <span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'/api/todos'</span>);
+    <span class="cm">// 💡 What this line does: Sends an HTTP GET request to our backend at '/api/todos'.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Asks Express and Neon for the latest task data.</span>
+
+    <span class="kw">if</span> (!response.ok) <span class="kw">throw new</span> Error(<span class="str">'Failed to fetch'</span>);
+    <span class="cm">// 💡 What this line does: Checks if the HTTP status was successful (200-299).</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Catches server or network errors early.</span>
+
+    todos = <span class="kw">await</span> response.<span class="fn">json</span>();
+    <span class="cm">// 💡 What this line does: Parses the returned JSON array into our global 'todos' variable.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Stores the fresh task list ready for display.</span>
+
+    <span class="fn">renderTodos</span>();
+    <span class="cm">// 💡 What this line does: Generates the HTML cards and displays them on the webpage.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Keeps the user's screen in sync with the database.</span>
+
+    <span class="fn">updateCounts</span>();
+    <span class="cm">// 💡 What this line does: Recalculates total, pending, and completed numbers.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Updates the stat pill badges on the filter buttons.</span>
+
+  } <span class="kw">catch</span> (err) {
+    console.<span class="fn">error</span>(<span class="str">'Error fetching todos:'</span>, err);
+    <span class="cm">// 💡 What this line does: Logs network errors to the browser console.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Helps developers diagnose connection issues.</span>
+  }
+  <span class="cm">// 🔒 Closes the try/catch block</span>
+}
+<span class="cm">// 🔒 Closes the loadTodos function</span>
+
+<span class="cm">/* ==========================================================================
+   2. FETCH: POST NEW TODO (Title &amp; Body)
+   ========================================================================== */</span>
+<span class="kw">async</span> <span class="kw">function</span> <span class="fn">addTodo</span>(title, body) {
+<span class="cm">// 💡 What this line does: Defines an async function to send new tasks to the server.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Encapsulates creation logic called when the form submits.</span>
+
+  <span class="kw">try</span> {
+    <span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'/api/todos'</span>, {
+      method: <span class="str">'POST'</span>,
+      headers: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
+      body: JSON.<span class="fn">stringify</span>({ title, body })
+    });
+    <span class="cm">// 💡 What this line does: Sends a POST request with headers and JSON-stringified title and body.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Tells Express to insert this new task into Neon.</span>
+
+    <span class="kw">if</span> (!response.ok) {
+      <span class="kw">const</span> errData = <span class="kw">await</span> response.<span class="fn">json</span>();
+      <span class="fn">showToast</span>(errData.error || <span class="str">'Failed to add task'</span>, <span class="str">'error'</span>);
+      <span class="kw">return</span>;
+    }
+
+    <span class="fn">loadTodos</span>();
+    <span class="cm">// 💡 What this line does: Re-fetches the list from the database.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Shows the freshly inserted task immediately with its new ID!</span>
+
+    <span class="fn">showToast</span>(<span class="str">'Task added successfully! ✨'</span>, <span class="str">'success'</span>);
+    <span class="cm">// 💡 What this line does: Displays a smooth in-page notification toast (NO annoying alert popups!).</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Gives polite, modern user feedback without interrupting workflow.</span>
+
+  } <span class="kw">catch</span> (err) {
+    console.<span class="fn">error</span>(<span class="str">'Error adding todo:'</span>, err);
+  }
+}
+<span class="cm">/* ==========================================================================
+   3. FETCH: PUT TOGGLE STATUS ('pending' &lt;-&gt; 'completed')
+   ========================================================================== */</span>
+<span class="kw">async</span> <span class="kw">function</span> <span class="fn">toggleStatus</span>(id, currentStatus) {
+<span class="cm">// 💡 What this line does: Toggles the completion state when a user checks/unchecks a task.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Allows quick 1-click completion.</span>
+
+  <span class="kw">const</span> newStatus = currentStatus === <span class="str">'pending'</span> ? <span class="str">'completed'</span> : <span class="str">'pending'</span>;
+  <span class="kw">try</span> {
+    <span class="kw">await</span> <span class="fn">fetch</span>(`/api/todos/${id}`, {
+      method: <span class="str">'PUT'</span>,
+      headers: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
+      body: JSON.<span class="fn">stringify</span>({ status: newStatus })
+    });
+    <span class="cm">// 💡 What this line does: Sends a PUT request updating only the status field.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Saves the completed or pending state in Neon.</span>
+
+    <span class="fn">loadTodos</span>();
+  } <span class="kw">catch</span> (err) {
+    console.<span class="fn">error</span>(<span class="str">'Error toggling status:'</span>, err);
+  }
+}
+
+<span class="cm">/* ==========================================================================
+   4. FETCH: PUT SAVE INLINE EDITED TITLE &amp; BODY (No Alert Popups!)
+   ========================================================================== */</span>
+<span class="kw">async</span> <span class="kw">function</span> <span class="fn">saveInlineEdit</span>(id) {
+<span class="cm">// 💡 What this line does: Saves title and body edits directly from the card inputs.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Provides seamless inline editing without browser alert or prompt popups!</span>
+
+  <span class="kw">const</span> titleInput = document.<span class="fn">getElementById</span>(`edit-title-${id}`);
+  <span class="kw">const</span> bodyInput = document.<span class="fn">getElementById</span>(`edit-body-${id}`);
+  <span class="kw">const</span> errorMsg = document.<span class="fn">getElementById</span>(`edit-error-${id}`);
+
+  <span class="kw">const</span> newTitle = titleInput.value.<span class="fn">trim</span>();
+  <span class="kw">const</span> newBody = bodyInput.value.<span class="fn">trim</span>();
+
+  <span class="cm">// Friendly inline validation without browser alert popups</span>
+  <span class="kw">if</span> (!newTitle) {
+    errorMsg.innerText = <span class="str">'⚠️ Task title cannot be empty!'</span>;
+    errorMsg.style.display = <span class="str">'block'</span>;
+    titleInput.<span class="fn">focus</span>();
+    <span class="kw">return</span>;
+  }
+
+  <span class="kw">try</span> {
+    <span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(`/api/todos/${id}`, {
+      method: <span class="str">'PUT'</span>,
+      headers: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
+      body: JSON.<span class="fn">stringify</span>({ title: newTitle, body: newBody })
+    });
+    <span class="cm">// 💡 What this line does: Sends a PUT request with the updated title and body to Express.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Persists the modified text in Neon PostgreSQL.</span>
+
+    <span class="kw">if</span> (response.ok) {
+      <span class="cm">// 💡 What this line does: Checks if the PUT response was successful (status 200).</span>
+      <span class="cm">// 🎯 Why it is supposed to be there: Only updates the screen when the database confirmed the edit.</span>
+
+      <span class="fn">loadTodos</span>();
+      <span class="cm">// 💡 What this line does: Re-fetches the latest tasks from Neon.</span>
+      <span class="cm">// 🎯 Why it is supposed to be there: Re-renders the card with the updated title and body notes.</span>
+
+      <span class="fn">showToast</span>(<span class="str">'Task updated successfully! 💾'</span>, <span class="str">'success'</span>);
+      <span class="cm">// 💡 What this line does: Displays a green success toast notification.</span>
+      <span class="cm">// 🎯 Why it is supposed to be there: Provides instant, modern feedback without browser alert popups!</span>
+    } <span class="kw">else</span> {
+      <span class="kw">const</span> err = <span class="kw">await</span> response.<span class="fn">json</span>();
+      errorMsg.innerText = err.error || <span class="str">'Failed to update task'</span>;
+      errorMsg.style.display = <span class="str">'block'</span>;
+    }
+  } <span class="kw">catch</span> (err) {
+    <span class="cm">// 💡 What this line does: Catches any network errors during update.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Prevents script crashes.</span>
+
+    console.<span class="fn">error</span>(<span class="str">'Error editing todo:'</span>, err);
+    errorMsg.innerText = <span class="str">'Network error saving task'</span>;
+    errorMsg.style.display = <span class="str">'block'</span>;
+  }
+}
+<span class="cm">// 🔒 Closes saveInlineEdit function</span>
+
+<span class="cm">/* ==========================================================================
+   5. FETCH: DELETE A TASK
+   ========================================================================== */</span>
+<span class="kw">async</span> <span class="kw">function</span> <span class="fn">deleteTodo</span>(id) {
+<span class="cm">// 💡 What this line does: Sends an HTTP DELETE request to remove a task.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Gives users the ability to delete unwanted or finished chores.</span>
+
+  <span class="kw">try</span> {
+    <span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(`/api/todos/${id}`, { method: <span class="str">'DELETE'</span> });
+    <span class="cm">// 💡 What this line does: Calls the DELETE /api/todos/:id route on our Express server.</span>
+    <span class="cm">// 🎯 Why it is supposed to be there: Permanently deletes the task row from Neon PostgreSQL.</span>
+
+    <span class="kw">if</span> (response.ok) {
+      <span class="fn">loadTodos</span>();
+      <span class="cm">// 💡 What this line does: Re-fetches the remaining tasks.</span>
+      <span class="cm">// 🎯 Why it is supposed to be there: Removes the deleted card from the user interface immediately.</span>
+
+      <span class="fn">showToast</span>(<span class="str">'Task removed 🗑️'</span>, <span class="str">'info'</span>);
+      <span class="cm">// 💡 What this line does: Displays a polite confirmation toast (no alert popups!).</span>
+      <span class="cm">// 🎯 Why it is supposed to be there: Confirms the deletion was successful.</span>
+    }
+  } <span class="kw">catch</span> (err) {
+    console.<span class="fn">error</span>(<span class="str">'Error deleting todo:'</span>, err);
+  }
+}
+<span class="cm">// 🔒 Closes deleteTodo function</span>
+
+<span class="cm">/* ==========================================================================
+   6. UI RENDERING: CARDS &amp; INLINE EDITING MODE
+   ========================================================================== */</span>
+<span class="kw">function</span> <span class="fn">renderTodos</span>() {
+<span class="cm">// 💡 What this line does: Generates the visual HTML task cards and displays them in the browser.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Core UI function that turns data arrays into visible cards.</span>
+
+  <span class="kw">const</span> listEl = document.<span class="fn">getElementById</span>(<span class="str">'todo-list'</span>);
+  <span class="cm">// 💡 What this line does: Locates the container &lt;div id="todo-list"&gt; from index.html.</span>
+  <span class="cm">// 🎯 Why it is supposed to be there: Specifies where cards must be drawn in the document.</span>
+
+  <span class="kw">const</span> filtered = todos.<span class="fn">filter</span>(t =&gt; {
+  <span class="cm">// 💡 What this line does: Filters tasks according to the active filter tab ('all', 'pending', 'completed').</span>
+  <span class="cm">// 🎯 Why it is supposed to be there: Lets the user switch between active and completed views.</span>
+    <span class="kw">if</span> (currentFilter === <span class="str">'all'</span>) <span class="kw">return</span> <span class="kw">true</span>;
+    <span class="kw">return</span> t.status === currentFilter;
+  });
+
+  <span class="kw">if</span> (filtered.length === <span class="num">0</span>) {
+  <span class="cm">// 💡 What this line does: Checks if no tasks match the filter.</span>
+  <span class="cm">// 🎯 Why it is supposed to be there: Displays a clean empty state message if the list is empty.</span>
+    listEl.innerHTML = `&lt;div class="empty-state"&gt;No ${currentFilter === <span class="str">'all'</span> ? <span class="str">''</span> : currentFilter} tasks found.&lt;/div&gt;`;
+    <span class="kw">return</span>;
+  }
+
+  <span class="cm">// 💡 What this line does: Maps each task to an HTML card with both Normal View and Inline Edit mode!</span>
+  <span class="cm">// 🎯 Why it is supposed to be there: Renders cards and enables inline editing without any alert popups!</span>
+  listEl.innerHTML = filtered.<span class="fn">map</span>(todo =&gt; `
+    &lt;div class="todo-item ${todo.status === <span class="str">'completed'</span> ? <span class="str">'completed'</span> : <span class="str">''</span>}" id="todo-card-${todo.id}"&gt;
+      
+      &lt;!-- NORMAL VIEW MODE --&gt;
+      &lt;div class="card-view-mode" id="view-mode-${todo.id}"&gt;
+        &lt;div class="item-left"&gt;
+          &lt;input 
+            type="checkbox" 
+            class="status-checkbox" 
+            ${todo.status === <span class="str">'completed'</span> ? <span class="str">'checked'</span> : <span class="str">''</span>} 
+            onchange="toggleStatus(${todo.id}, '${todo.status}')"
+            title="Toggle completed"
+          /&gt;
+          &lt;div class="item-content"&gt;
+            &lt;div class="item-title-row"&gt;
+              &lt;span class="item-title"&gt;${escapeHtml(todo.title)}&lt;/span&gt;
+              &lt;span class="status-pill pill-${todo.status}"&gt;${todo.status}&lt;/span&gt;
+            &lt;/div&gt;
+            ${todo.body ? `&lt;p class="item-body"&gt;${escapeHtml(todo.body)}&lt;/p&gt;` : <span class="str">''</span>}
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="item-actions"&gt;
+          &lt;button type="button" class="action-btn" onclick="startInlineEdit(${todo.id})"&gt;✏️ Edit&lt;/button&gt;
+          &lt;button type="button" class="action-btn btn-delete" onclick="deleteTodo(${todo.id})" title="Delete task"&gt;🗑️&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;!-- INLINE EDIT MODE (Appears when user clicks Edit — NO ALERTS!) --&gt;
+      &lt;div class="card-edit-mode" id="edit-mode-${todo.id}" style="display: none; width: 100%;"&gt;
+        &lt;div class="inline-edit-box"&gt;
+          &lt;div class="inline-field"&gt;
+            &lt;label&gt;Edit Title:&lt;/label&gt;
+            &lt;input type="text" id="edit-title-${todo.id}" class="inline-input" value="${escapeHtml(todo.title)}" /&gt;
+          &lt;/div&gt;
+          &lt;div class="inline-field"&gt;
+            &lt;label&gt;Edit Notes / Body:&lt;/label&gt;
+            &lt;textarea id="edit-body-${todo.id}" class="inline-textarea" rows="2"&gt;${escapeHtml(todo.body || <span class="str">''</span>)}&lt;/textarea&gt;
+          &lt;/div&gt;
+          &lt;div id="edit-error-${todo.id}" class="inline-error" style="display: none;"&gt;&lt;/div&gt;
+          &lt;div class="inline-actions"&gt;
+            &lt;button type="button" class="btn-cancel" onclick="cancelInlineEdit(${todo.id})"&gt;✕ Cancel&lt;/button&gt;
+            &lt;button type="button" class="btn-save" onclick="saveInlineEdit(${todo.id})"&gt;💾 Save Changes&lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+    &lt;/div&gt;
+  `).<span class="fn">join</span>(<span class="str">''</span>);
+}
+<span class="cm">/* ==========================================================================
+   7. INLINE EDIT SWITCHERS (View &lt;-&gt; Edit Mode)
+   ========================================================================== */</span>
+<span class="kw">function</span> <span class="fn">startInlineEdit</span>(id) {
+<span class="cm">// 💡 What this line does: Reveals the inline inputs directly on this specific card.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Allows instant editing without any disruptive browser alert or prompt popups!</span>
+
+  document.<span class="fn">getElementById</span>(`view-mode-${id}`).style.display = <span class="str">'none'</span>;
+  document.<span class="fn">getElementById</span>(`edit-mode-${id}`).style.display = <span class="str">'block'</span>;
+  document.<span class="fn">getElementById</span>(`edit-title-${id}`).<span class="fn">focus</span>();
+}
+
+<span class="kw">function</span> <span class="fn">cancelInlineEdit</span>(id) {
+<span class="cm">// 💡 What this line does: Hides the inline editor and restores the card back to normal view.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Allows discarding edits safely.</span>
+
+  document.<span class="fn">getElementById</span>(`edit-mode-${id}`).style.display = <span class="str">'none'</span>;
+  document.<span class="fn">getElementById</span>(`view-mode-${id}`).style.display = <span class="str">'flex'</span>;
+}
+
+<span class="cm">/* ==========================================================================
+   8. REAL-TIME STATS COUNTERS
+   ========================================================================== */</span>
+<span class="kw">function</span> <span class="fn">updateCounts</span>() {
+<span class="cm">// 💡 What this line does: Counts all, pending, and completed chores.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Updates the pill badges on the filter buttons in real time.</span>
+
+  document.<span class="fn">getElementById</span>(<span class="str">'count-all'</span>).innerText = todos.length;
+  document.<span class="fn">getElementById</span>(<span class="str">'count-pending'</span>).innerText = todos.<span class="fn">filter</span>(t =&gt; t.status === <span class="str">'pending'</span>).length;
+  document.<span class="fn">getElementById</span>(<span class="str">'count-completed'</span>).innerText = todos.<span class="fn">filter</span>(t =&gt; t.status === <span class="str">'completed'</span>).length;
+}
+
+<span class="cm">/* ==========================================================================
+   9. EVENT LISTENERS FOR FORM AND FILTERS
+   ========================================================================== */</span>
+<span class="kw">function</span> <span class="fn">setupEventListeners</span>() {
+<span class="cm">// 💡 What this line does: Attaches click and submit listeners to interactive HTML elements.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Connects user actions on screen to our JavaScript functions.</span>
+
+  document.<span class="fn">getElementById</span>(<span class="str">'todo-form'</span>).<span class="fn">addEventListener</span>(<span class="str">'submit'</span>, (e) =&gt; {
+    e.<span class="fn">preventDefault</span>();
+    <span class="kw">const</span> titleInput = document.<span class="fn">getElementById</span>(<span class="str">'task-title'</span>);
+    <span class="kw">const</span> bodyInput = document.<span class="fn">getElementById</span>(<span class="str">'task-body'</span>);
+
+    <span class="fn">addTodo</span>(titleInput.value, bodyInput.value);
+    titleInput.value = <span class="str">''</span>;
+    bodyInput.value = <span class="str">''</span>;
+  });
+
+  document.<span class="fn">querySelectorAll</span>(<span class="str">'.filter-btn'</span>).<span class="fn">forEach</span>(btn =&gt; {
+    btn.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, () =&gt; {
+      document.<span class="fn">querySelectorAll</span>(<span class="str">'.filter-btn'</span>).<span class="fn">forEach</span>(b =&gt; b.classList.<span class="fn">remove</span>(<span class="str">'active'</span>));
+      btn.classList.<span class="fn">add</span>(<span class="str">'active'</span>);
+      currentFilter = btn.dataset.filter;
+      <span class="fn">renderTodos</span>();
+    });
+  });
+}
+
+<span class="cm">/* ==========================================================================
+   10. TOAST NOTIFICATIONS (Replaces browser alert popups!)
+   ========================================================================== */</span>
+<span class="kw">function</span> <span class="fn">showToast</span>(message, type = <span class="str">'info'</span>) {
+<span class="cm">// 💡 What this line does: Displays an animated in-page status message at the bottom corner.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Replaces jarring alert() popups with smooth, modern notifications!</span>
+
+  <span class="kw">let</span> toast = document.<span class="fn">getElementById</span>(<span class="str">'app-toast'</span>);
+  <span class="kw">if</span> (!toast) {
+    toast = document.<span class="fn">createElement</span>(<span class="str">'div'</span>);
+    toast.id = <span class="str">'app-toast'</span>;
+    document.body.<span class="fn">appendChild</span>(toast);
+  }
+  toast.innerText = message;
+  toast.className = `toast toast-${type} show`;
+
+  <span class="fn">setTimeout</span>(() =&gt; {
+    toast.className = <span class="str">'toast'</span>;
+  }, <span class="num">3000</span>);
+}
+
+<span class="cm">/* ==========================================================================
+   11. XSS PROTECTION HELPER
+   ========================================================================== */</span>
+<span class="kw">function</span> <span class="fn">escapeHtml</span>(str) {
+<span class="cm">// 💡 What this line does: Sanitizes user strings by encoding HTML characters like &lt;, &gt;, and &amp;.</span>
+<span class="cm">// 🎯 Why it is supposed to be there: Essential security practice to prevent malicious cross-site scripting (XSS).</span>
+
+  <span class="kw">return</span> String(str)
+    .<span class="fn">replace</span>(/&amp;/g, <span class="str">'&amp;amp;'</span>)
+    .<span class="fn">replace</span>(/&lt;/g, <span class="str">'&amp;lt;'</span>)
+    .<span class="fn">replace</span>(/&gt;/g, <span class="str">'&amp;gt;'</span>)
+    .<span class="fn">replace</span>(/"/g, <span class="str">'&amp;quot;'</span>);
+}</code></pre>
+      </div>
+    </section>
+
+
+    <!-- STEP 9: VERCEL DEPLOYMENT CONFIG (vercel.json) -->
+    <section class="step-card">
+      <div class="step-header">
+        <div class="step-num">9</div>
+        <div class="step-title-group">
+          <h2>Deployment Configuration (<code>vercel.json</code>)</h2>
+          <span>Zero CORS monorepo routing for Vercel</span>
+        </div>
+      </div>
+
+      <div class="code-wrapper">
+        <div class="code-header">
+          <span class="code-filename">vercel.json</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>{
+  <span class="prop">"version"</span>: <span class="num">2</span>,
+  <span class="cm">// 💡 What this line does: Specifies Vercel deployment specification version 2.</span>
+  <span class="cm">// 🎯 Why it is supposed to be there: Tells Vercel's build system to use modern monorepo serverless pipelines.</span>
+
+  <span class="prop">"builds"</span>: [
+    { 
+      <span class="prop">"src"</span>: <span class="str">"server.js"</span>, 
+      <span class="prop">"use"</span>: <span class="str">"@vercel/node"</span> 
+      <span class="cm">// 💡 What this line does: Tells Vercel to compile 'server.js' using the official Node.js serverless builder.</span>
+      <span class="cm">// 🎯 Why it is supposed to be there: Packages Express as a serverless function that automatically runs in the cloud.</span>
+    }
+  ],
+
+  <span class="prop">"routes"</span>: [
+    { 
+      <span class="prop">"src"</span>: <span class="str">"/api/(.*)"</span>, 
+      <span class="prop">"dest"</span>: <span class="str">"server.js"</span> 
+      <span class="cm">// 💡 What this line does: Routes any incoming URL beginning with '/api/' straight to server.js.</span>
+      <span class="cm">// 🎯 Why it is supposed to be there: Directs GET, POST, PUT, and DELETE API requests to Express.</span>
+    },
+    { 
+      <span class="prop">"src"</span>: <span class="str">"/(.*)"</span>, 
+      <span class="prop">"dest"</span>: <span class="str">"/public/$1"</span> 
+      <span class="cm">// 💡 What this line does: Maps all other webpage URLs to files inside the 'public/' directory.</span>
+      <span class="cm">// 🎯 Why it is supposed to be there: Serves index.html, style.css, and script.js from Vercel's fast Global CDN without CORS issues!</span>
+    }
+  ]
+}</code></pre>
+      </div>
+
+      <p>And your <code>.gitignore</code>:</p>
+      <div class="code-wrapper">
+        <div class="code-header">
+          <span class="code-filename">.gitignore</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="cm"># 💡 What this line does: Tells Git to ignore the large 'node_modules/' folder.</span>
+<span class="cm"># 🎯 Why it is supposed to be there: Third-party dependencies are huge and should not clutter GitHub; they are re-downloaded with 'npm install'.</span>
+node_modules
+
+<span class="cm"># 💡 What this line does: Tells Git to ignore your local secret '.env' file.</span>
+<span class="cm"># 🎯 Why it is supposed to be there: CRITICAL SECURITY REQUIREMENT! Keeps your secret Neon database credentials completely hidden from public view.</span>
+.env</code></pre>
+      </div>
+    </section>
+
+
+    <!-- STEP 10: HOW TO RUN IT LOCALLY -->
+    <section class="step-card">
+      <div class="step-header">
+        <div class="step-num">10</div>
+        <div class="step-title-group">
+          <h2>Running the App Locally</h2>
+          <span>Start Express and test your full-stack app on your computer</span>
+        </div>
+      </div>
+
+      <p>
+        Before deploying to the cloud, follow these steps inside your <code>todo-app</code> folder to run the backend and frontend together on your machine:
+      </p>
+
+      <ol style="margin: 14px 0 18px 24px; display: flex; flex-direction: column; gap: 10px;">
+        <li>
+          <strong>Install dependencies:</strong> Run <code>npm install</code> in your terminal inside <code>todo-app</code> so Node downloads <code>express</code>, <code>dotenv</code>, and <code>@neondatabase/serverless</code>.
+        </li>
+        <li>
+          <strong>Set up your environment variables:</strong> Create a <code>.env</code> file (using <code>.env.example</code> as a template) and paste your Neon <code>DATABASE_URL</code> and <code>PORT=3000</code>. Make sure you have also created the <code>todos</code> table in your Neon SQL Editor.
+        </li>
+        <li>
+          <strong>Start the Express server:</strong> Run <code>node server.js</code> (or <code>npm start</code>).
+        </li>
+        <li>
+          <strong>Open the app in your browser:</strong> Visit <a href="http://localhost:3000" target="_blank"><code>http://localhost:3000</code></a>.
+        </li>
+      </ol>
+
+      <div class="code-wrapper">
+        <div class="code-header">
+          <span class="code-filename">Terminal (inside todo-app)</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>npm install
+node server.js</code></pre>
+      </div>
+
+      <div class="alert-box" style="background: #fffbeb; border-color: #f59e0b; color: #92400e; margin-top: 16px;">
+        <strong>⚠️ Do NOT use VS Code Live Server!</strong>
+        Opening <code>public/index.html</code> with Live Server (port <code>5500</code>) only serves static files—it does not run <code>server.js</code>, so <code>/api/todos</code> will fail with <em>"❌ Could not connect to database."</em> Express already serves your <code>public/</code> folder automatically at <code>http://localhost:3000</code>.
+      </div>
+    </section>
+
+
+    <!-- STEP 11: INTERACTIVE BROWSER SANDBOX DEMO -->
+    <section class="step-card">
+      <div class="step-header">
+        <div class="step-num">11</div>
+        <div class="step-title-group">
+          <h2>Interactive Live Sandbox Demo</h2>
+          <span>Try the Todo app right here in your browser!</span>
+        </div>
+      </div>
+
+      <p>
+        Experience how the application feels! Try adding tasks, then <strong>click ✏️ Edit on any task below</strong> — notice that <strong>both the title and body become editable directly on the card without showing any alert or prompt popups</strong>! You can update your text, click <strong>💾 Save Changes</strong>, toggle completion, and filter by status:
+      </p>
+
+      <div class="demo-container">
+        <div class="todo-input-grid">
+          <input type="text" id="demo-title" placeholder="Task title..." />
+          <input type="text" id="demo-body" placeholder="Notes / details..." />
+          <button class="add-btn" onclick="demoAdd()">➕ Add</button>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+          <button class="filter-btn active" id="demo-btn-all" onclick="setDemoFilter('all')">All (<span id="demo-cnt-all">2</span>)</button>
+          <button class="filter-btn" id="demo-btn-pending" onclick="setDemoFilter('pending')">Pending (<span id="demo-cnt-pen">1</span>)</button>
+          <button class="filter-btn" id="demo-btn-completed" onclick="setDemoFilter('completed')">Completed (<span id="demo-cnt-cmp">1</span>)</button>
+        </div>
+
+        <div id="demo-list" class="todo-list-ui"></div>
+      </div>
+    </section>
+
+
+    <!-- STEP 12: HOW TO DEPLOY TO VERCEL (STEP-BY-STEP PRODUCTION LAUNCH) -->
+    <section class="step-card" id="step-12-deploy">
+      <div class="step-header">
+        <div class="step-num">12</div>
+        <div class="step-title-group">
+          <h2>Launching to the World: How to Deploy to Vercel</h2>
+          <span>Take your project from localhost:3000 to a live global .vercel.app link in 4 easy steps</span>
+        </div>
+      </div>
+
+      <p>
+        Your application is built and tested on your computer. Now it's time to launch it to the world! 
+        Vercel is a global hosting platform that turns our <code>server.js</code> into serverless functions and serves our frontend from a global CDN with <strong>zero CORS errors</strong>.
+      </p>
+
+      <div class="tip-box" style="margin: 20px 0;">
+        <strong>🚀 The Magic of Monorepo Deployment:</strong>
+        Because our <code>vercel.json</code> is configured to route <code>/api/(.*)</code> to <code>server.js</code> and all other requests to <code>/public</code>, 
+        your frontend and backend run seamlessly under one single domain!
+      </div>
+
+      <!-- STEP-BY-STEP DEPLOYMENT PROCESS -->
+      <h3 style="font-size: 1.25rem; font-weight: 800; margin: 26px 0 14px; display: flex; align-items: center; gap: 10px;">
+        <span style="background: #4f46e5; color: white; border-radius: 50%; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem;">1</span>
+        Step 1: Check Pre-Flight Security Files
+      </h3>
+      <p>
+        Before uploading anything, verify that your project folder has both <strong><code>vercel.json</code></strong> and <strong><code>.gitignore</code></strong> in the root directory:
+      </p>
+      <ul style="margin-left: 24px; display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
+        <li>✅ <strong><code>vercel.json</code></strong> is in the project root folder.</li>
+        <li>✅ <strong><code>.gitignore</code></strong> contains <code>node_modules</code> and <code>.env</code>.</li>
+      </ul>
+
+      <div class="alert-box" style="background: #fffbeb; border-color: #f59e0b; color: #92400e; margin-top: 14px;">
+        <strong>🔒 Security Golden Rule:</strong> NEVER commit your <code>.env</code> file or paste database passwords into GitHub! 
+        Your <code>.gitignore</code> must keep <code>.env</code> private. You will securely hand your database password directly to Vercel in Step 3.
+      </div>
+
+
+      <h3 style="font-size: 1.25rem; font-weight: 800; margin: 26px 0 14px; display: flex; align-items: center; gap: 10px;">
+        <span style="background: #4f46e5; color: white; border-radius: 50%; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem;">2</span>
+        Step 2: Import the Repository into Vercel
+      </h3>
+      <ol style="margin-left: 24px; display: flex; flex-direction: column; gap: 10px; margin-top: 8px;">
+        <li>Open your browser and navigate to <a href="https://vercel.com" target="_blank" style="color: #4f46e5; font-weight: 700;">vercel.com</a>.</li>
+        <li>Log in (or sign up free) using your <strong>GitHub account</strong>.</li>
+        <li>On the Vercel Dashboard, click the blue <strong>"Add New..."</strong> button in the top right ➔ click <strong>"Project"</strong>.</li>
+        <li>You will see your GitHub repositories. Find <code>neon-todo-app</code> and click the <strong>"Import"</strong> button next to it.</li>
+      </ol>
+
+
+      <h3 style="font-size: 1.25rem; font-weight: 800; margin: 26px 0 14px; display: flex; align-items: center; gap: 10px;">
+        <span style="background: #00e599; color: #0b1120; border-radius: 50%; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem;">3</span>
+        Step 3: Set the Crucial Environment Variable (DATABASE_URL)
+      </h3>
+      <p>
+        This is the most important step! Without this, your production server cannot talk to your Neon database:
+      </p>
+
+      <div style="background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 12px; padding: 20px; margin: 16px 0;">
+        <h4 style="color: #0f172a; font-size: 1rem; margin-bottom: 10px; font-weight: 800;">⚙️ In the "Configure Project" screen before clicking Deploy:</h4>
+        <ol style="margin-left: 20px; display: flex; flex-direction: column; gap: 8px;">
+          <li>Expand the section titled <strong>"Environment Variables"</strong>.</li>
+          <li>
+            In the <strong>Key / Name</strong> box, type:
+            <code style="background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 4px; font-weight: 800;">DATABASE_URL</code>
+          </li>
+          <li>
+            In the <strong>Value</strong> box, paste your complete Neon PostgreSQL connection string:
+            <code style="background: #ecfdf5; color: #047857; padding: 2px 8px; border-radius: 4px; font-size: 0.84rem; display: block; margin-top: 6px; word-break: break-all;">
+              postgresql://neondb_owner:YOUR_PASSWORD@ep-cool-butterfly-123456.us-east-2.aws.neon.tech/neondb?sslmode=require
+            </code>
+          </li>
+          <li>Click the <strong>"Add"</strong> button to lock it in!</li>
+        </ol>
+      </div>
+
+
+      <h3 style="font-size: 1.25rem; font-weight: 800; margin: 26px 0 14px; display: flex; align-items: center; gap: 10px;">
+        <span style="background: #10b981; color: white; border-radius: 50%; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem;">4</span>
+        Step 4: Click Deploy &amp; Celebrate! 🎉
+      </h3>
+      <p>
+        Click the blue <strong>"Deploy"</strong> button!
+      </p>
+      <ul style="margin-left: 24px; display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
+        <li>Vercel installs your dependencies from <code>package.json</code>.</li>
+        <li>It packages <code>server.js</code> with <code>@vercel/node</code> and prepares your static files in <code>public/</code>.</li>
+        <li>In <strong>30 to 60 seconds</strong>, confetti animates across your screen! 🎊</li>
+      </ul>
+
+      <!-- SUCCESS BANNER -->
+      <div style="background: linear-gradient(135deg, #0b1120 0%, #064e3b 100%); color: white; border: 2px solid #00e599; border-radius: 14px; padding: 28px 24px; margin-top: 24px; text-align: center; box-shadow: 0 10px 30px rgba(0, 229, 153, 0.2);">
+        <div style="font-size: 2.2rem; margin-bottom: 8px;">🌐 🎉 🚀</div>
+        <h3 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; color: #00e599;">Your App is Live on the Global Web!</h3>
+        <p style="color: #cbd5e1; max-width: 680px; margin: 0 auto 16px; font-size: 0.95rem;">
+          You will receive your unique live link (e.g. <code>https://neon-todo-app-yourname.vercel.app</code>). 
+          Anyone on their smartphone, tablet, or laptop anywhere on Earth can now use your app, create chores, and have them permanently stored in Neon PostgreSQL!
+        </p>
+        <div style="display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+          <span style="background: rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 50px; font-size: 0.85rem; font-weight: 700;">✅ Zero CORS Errors</span>
+          <span style="background: rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 50px; font-size: 0.85rem; font-weight: 700;">✅ Cloud PostgreSQL Database</span>
+          <span style="background: rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 50px; font-size: 0.85rem; font-weight: 700;">✅ HTTPS SSL Enabled Automatically</span>
+        </div>
+      </div>
+
+      <!-- POST DEPLOYMENT HEALTH CHECK -->
+      <h3 style="font-size: 1.25rem; font-weight: 800; margin: 32px 0 12px;">🔍 2-Minute Post-Deployment Verification Checklist</h3>
+      <table style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem;">
+        <thead>
+          <tr style="background: #f1f5f9; text-align: left;">
+            <th style="padding: 10px 14px; border-bottom: 2px solid #e2e8f0;">Test</th>
+            <th style="padding: 10px 14px; border-bottom: 2px solid #e2e8f0;">Action to Perform</th>
+            <th style="padding: 10px 14px; border-bottom: 2px solid #e2e8f0;">Expected Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-weight: 700;">1. Open UI</td>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0;">Visit your live <code>.vercel.app</code> URL</td>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #16a34a; font-weight: 700;">App loads with dark theme &amp; input fields</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-weight: 700;">2. API Check</td>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0;">Visit <code>https://your-app.vercel.app/api/todos</code></td>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #16a34a; font-weight: 700;">Returns raw JSON array <code>[...]</code> from Neon</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-weight: 700;">3. Add Task</td>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0;">Type a task and click <strong>➕ Add Task</strong></td>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #16a34a; font-weight: 700;">Green toast appears &amp; card renders immediately</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-weight: 700;">4. Persistence</td>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0;">Refresh the page or open it on your phone</td>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #16a34a; font-weight: 700;">Task stays intact because it lives in Neon!</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+  </div>
+
+  <script>
+    // Copy code helper
+    function copyCode(btn) {
+      const code = btn.closest('.code-wrapper').querySelector('pre code').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        const orig = btn.innerText;
+        btn.innerText = 'Copied! ✓';
+        setTimeout(() => btn.innerText = orig, 2000);
+      });
+    }
+
+    // Automatic Syntax Highlighter to cleanly differentiate HTML & CSS code from comments
+    function highlightHtmlAndCss() {
+      // 1. Highlight public/index.html (Tags in coral-red, attributes in blue, values in green, comments in slate)
+      const htmlEl = document.getElementById('code-index-html');
+      if (htmlEl) {
+        const raw = htmlEl.innerHTML;
+        const parts = raw.split(/(&lt;!--[\s\S]*?--&gt;)/g);
+        htmlEl.innerHTML = parts.map((part, i) => {
+          if (i % 2 === 1) {
+            return '<span class="cm">' + part + '</span>';
+          } else {
+            let res = part;
+            res = res.replace(/\b([a-zA-Z0-9\-]+)=(&quot;.*?&quot;|&#34;.*?&#34;|".*?")/g, '<span class="attr">$1</span>=<span class="str">$2</span>');
+            res = res.replace(/&lt;(\/?[a-zA-Z0-9\-]+)/g, '&lt;<span class="tag">$1</span>');
+            res = res.replace(/(\/&gt;|&gt;)/g, '<span class="tag">$1</span>');
+            return res;
+          }
+        }).join('');
+      }
+
+      // 2. Highlight public/style.css (Selectors in purple, properties in sky-blue, values in green, comments in slate)
+      const cssEl = document.getElementById('code-style-css');
+      if (cssEl) {
+        const raw = cssEl.innerHTML;
+        const parts = raw.split(/(\/\*[\s\S]*?\*\/)/g);
+        cssEl.innerHTML = parts.map((part, i) => {
+          if (i % 2 === 1) {
+            return '<span class="cm">' + part + '</span>';
+          } else {
+            return part.replace(/([^{}]+)\{([^{}]+)\}/g, (match, selector, body) => {
+              const lines = selector.split('\n');
+              const highlightedSelectorLines = lines.map(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return line;
+                return line.replace(trimmed, '<span class="selector">' + trimmed + '</span>');
+              }).join('\n');
+              const highlightedBody = body.replace(/([a-zA-Z\-]+)\s*:\s*([^;]+);/g, '<span class="css-prop">$1</span>: <span class="css-val">$2</span>;');
+              return highlightedSelectorLines + '{' + highlightedBody + '}';
+            });
+          }
+        }).join('');
+      }
+    }
+    highlightHtmlAndCss();
+
+    // Interactive Demo Sandbox
+    let demoTodos = [
+      { id: 1, title: 'Explore Neon PostgreSQL', body: 'Understand serverless database branching', status: 'completed' },
+      { id: 2, title: 'Implement PUT Edit endpoint', body: 'Allow user to edit title and body', status: 'pending' }
+    ];
+    let demoFilter = 'all';
+    let editingId = null;
+
+    function renderDemo() {
+      const list = document.getElementById('demo-list');
+      const filtered = demoTodos.filter(t => demoFilter === 'all' ? true : t.status === demoFilter);
+
+      document.getElementById('demo-cnt-all').innerText = demoTodos.length;
+      document.getElementById('demo-cnt-pen').innerText = demoTodos.filter(t => t.status === 'pending').length;
+      document.getElementById('demo-cnt-cmp').innerText = demoTodos.filter(t => t.status === 'completed').length;
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div style="text-align:center; padding: 20px; color: #94a3b8;">No tasks found.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(t => {
+        // If this task is being edited: show inline inputs directly on the card!
+        if (editingId === t.id) {
+          return `
+            <div class="todo-card-ui" style="flex-direction: column; align-items: stretch; gap: 10px; background: #f8fafc; border: 2px solid #0ea5e9; border-radius: 10px; padding: 16px;">
+              <div style="font-size: 0.8rem; font-weight: 800; color: #0284c7; text-transform: uppercase;">✏️ Editing Task Details:</div>
+              <input type="text" id="demo-edit-title-${t.id}" value="${t.title}" style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 600; width: 100%; font-family: inherit;" />
+              <textarea id="demo-edit-body-${t.id}" style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem; width: 100%; resize: vertical; font-family: inherit;" rows="2">${t.body || ''}</textarea>
+              <div id="demo-error-${t.id}" style="color: #ef4444; font-size: 0.82rem; display: none;"></div>
+              <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <button type="button" class="act-btn" onclick="demoCancelEdit()">✕ Cancel</button>
+                <button type="button" class="act-btn" style="background: #10b981; color: white; border-color: #10b981; font-weight: 700;" onclick="demoSaveEdit(${t.id})">💾 Save Changes</button>
+              </div>
+            </div>
+          `;
+        }
+
+        // Normal card display
+        return `
+          <div class="todo-card-ui ${t.status === 'completed' ? 'completed' : ''}">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <input type="checkbox" ${t.status === 'completed' ? 'checked' : ''} onchange="demoToggle(${t.id})">
+              <div>
+                <div class="todo-title-ui" style="font-weight: 700;">${t.title} <span class="todo-badge-${t.status}">${t.status}</span></div>
+                <div style="font-size: 0.85rem; color: #64748b;">${t.body || 'No description'}</div>
+              </div>
+            </div>
+            <div class="action-btn-group">
+              <button type="button" class="act-btn" onclick="demoStartEdit(${t.id})">✏️ Edit</button>
+              <button type="button" class="act-btn act-delete" onclick="demoDelete(${t.id})">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function demoAdd() {
+      const tInput = document.getElementById('demo-title');
+      const bInput = document.getElementById('demo-body');
+      if (!tInput.value.trim()) {
+        tInput.focus();
+        tInput.style.borderColor = '#ef4444';
+        setTimeout(() => tInput.style.borderColor = '', 2000);
+        return;
+      }
+      demoTodos.unshift({
+        id: Date.now(),
+        title: tInput.value.trim(),
+        body: bInput.value.trim(),
+        status: 'pending'
+      });
+      tInput.value = '';
+      bInput.value = '';
+      renderDemo();
+    }
+
+    function demoToggle(id) {
+      const t = demoTodos.find(x => x.id === id);
+      if (t) {
+        t.status = t.status === 'pending' ? 'completed' : 'pending';
+        renderDemo();
+      }
+    }
+
+    function demoStartEdit(id) {
+      editingId = id;
+      renderDemo();
+    }
+
+    function demoCancelEdit() {
+      editingId = null;
+      renderDemo();
+    }
+
+    function demoSaveEdit(id) {
+      const t = demoTodos.find(x => x.id === id);
+      if (!t) return;
+      const titleInput = document.getElementById(`demo-edit-title-${id}`);
+      const bodyInput = document.getElementById(`demo-edit-body-${id}`);
+      const errEl = document.getElementById(`demo-error-${id}`);
+
+      const newTitle = titleInput.value.trim();
+      const newBody = bodyInput.value.trim();
+
+      if (!newTitle) {
+        errEl.innerText = '⚠️ Task title cannot be empty!';
+        errEl.style.display = 'block';
+        titleInput.focus();
+        return;
+      }
+
+      t.title = newTitle;
+      t.body = newBody;
+      editingId = null;
+      renderDemo();
+    }
+
+    function demoDelete(id) {
+      demoTodos = demoTodos.filter(x => x.id !== id);
+      renderDemo();
+    }
+
+    function setDemoFilter(f) {
+      demoFilter = f;
+      ['all', 'pending', 'completed'].forEach(k => {
+        document.getElementById(`demo-btn-${k}`).classList.toggle('active', k === f);
+      });
+      renderDemo();
+    }
+
+    renderDemo();
+  </script>
+</body>
+</html>

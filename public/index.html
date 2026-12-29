@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Todo App | Full-Stack PostgreSQL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<!-- 💡 What this line does: Opens the body section containing all visible elements shown to the user. -->
+<!-- 🎯 Why it is supposed to be there: Standard container for all interactive page elements. -->
+<body>
+
+  <!-- 💡 What this line does: Centers the application on the screen with a maximum width limit of 760px. -->
+  <!-- 🎯 Why it is supposed to be there: Keeps the user interface readable and prevents it from stretching too wide. -->
+  <div class="app-container">
+
+    <!-- 💡 What this line does: Top banner containing the Neon database badge and application headline. -->
+    <!-- 🎯 Why it is supposed to be there: Establishes strong branding and explains what database technology powers this app. -->
+    <header class="app-header">
+
+      <!-- 💡 What this line does: Small pill badge highlighting the Neon PostgreSQL and Express backend stack. -->
+      <!-- 🎯 Why it is supposed to be there: Immediately lets anyone viewing your project know it is a real cloud-backed full-stack app. -->
+      <div class="logo-tag">⚡ NEON POSTGRESQL + EXPRESS</div>
+
+      <!-- 💡 What this line does: Main page title heading (h1). -->
+      <!-- 🎯 Why it is supposed to be there: Primary heading for semantic HTML and SEO. -->
+      <h1>My Supercharged Todo List</h1>
+
+      <!-- 💡 What this line does: Subtitle paragraph describing cloud persistence. -->
+      <!-- 🎯 Why it is supposed to be there: Informs visitors that chores are saved permanently in the cloud, not wiped on refresh. -->
+      <p>Persisted permanently in the cloud with Neon Serverless DB</p>
+
+    <!-- 🔒 Closes the app-header banner -->
+    </header>
+
+    <!-- 💡 What this line does: Form allowing users to input and submit a new task. -->
+    <!-- 🎯 Why it is supposed to be there: Captures user input and allows both clicking 'Add' and pressing Enter to submit. -->
+    <form id="todo-form" class="todo-form-card">
+
+      <!-- 💡 What this line does: Form group container for the required task title. -->
+      <!-- 🎯 Why it is supposed to be there: Neatly pairs the label and text input together with clean spacing. -->
+      <div class="input-group">
+        <!-- 💡 What this line does: Accessible text label pointing to the task title input field. -->
+        <!-- 🎯 Why it is supposed to be there: Essential for usability and accessibility screen readers. -->
+        <label for="task-title">Task Title *</label>
+
+        <!-- 💡 What this line does: Text input box where the user types what chore needs to be done. -->
+        <!-- 🎯 Why it is supposed to be there: Collects the required task headline; marked 'required' to block empty submissions. -->
+        <input type="text" id="task-title" placeholder="e.g. Build Vercel Project" required autocomplete="off" />
+      </div>
+
+      <!-- 💡 What this line does: Form group container for optional task notes/description. -->
+      <!-- 🎯 Why it is supposed to be there: Provides a structured place to type extra context or steps. -->
+      <div class="input-group">
+        <!-- 💡 What this line does: Text label for the notes input field. -->
+        <!-- 🎯 Why it is supposed to be there: Informs the user that adding notes is optional. -->
+        <label for="task-body">Notes / Details (Optional)</label>
+
+        <!-- 💡 What this line does: Text input box where the user types descriptions, steps, or URLs. -->
+        <!-- 🎯 Why it is supposed to be there: Collects detailed notes that populate the task's 'body' column in Neon. -->
+        <input type="text" id="task-body" placeholder="e.g. Deploy with vercel.json & test endpoints" autocomplete="off" />
+      </div>
+
+      <!-- 💡 What this line does: Action button that submits the form. -->
+      <!-- 🎯 Why it is supposed to be there: Triggers the form submission event which executes our addTodo() JavaScript function. -->
+      <button type="submit" id="add-btn" class="primary-btn">➕ Add Task</button>
+
+    <!-- 🔒 Closes the todo-form -->
+    </form>
+
+    <!-- 💡 What this line does: Toolbar holding the status filter tabs and real-time task counters. -->
+    <!-- 🎯 Why it is supposed to be there: Allows users to quickly switch views between All, Pending, and Completed chores. -->
+    <div class="toolbar">
+      <div class="filter-tabs">
+        <!-- 💡 What this line does: Filter button showing all tasks, displaying live count in a span. -->
+        <!-- 🎯 Why it is supposed to be there: Lets user see their entire task list at once. -->
+        <button type="button" class="filter-btn active" data-filter="all">All (<span id="count-all">0</span>)</button>
+
+        <!-- 💡 What this line does: Filter button showing only pending/unfinished chores. -->
+        <!-- 🎯 Why it is supposed to be there: Helps users focus on chores that still need attention. -->
+        <button type="button" class="filter-btn" data-filter="pending">Pending (<span id="count-pending">0</span>)</button>
+
+        <!-- 💡 What this line does: Filter button showing only completed tasks. -->
+        <!-- 🎯 Why it is supposed to be there: Gives users satisfaction reviewing what has been accomplished. -->
+        <button type="button" class="filter-btn" data-filter="completed">Completed (<span id="count-completed">0</span>)</button>
+      </div>
+    </div>
+
+    <!-- 💡 What this line does: Dynamic container element where JavaScript injects task cards into the DOM. -->
+    <!-- 🎯 Why it is supposed to be there: Acts as the target container where renderTodos() renders tasks fetched from Neon. -->
+    <div id="todo-list" class="todo-list">
+      <!-- 💡 What this line does: Temporary loading placeholder message shown before data arrives from Neon. -->
+      <!-- 🎯 Why it is supposed to be there: Informs visitors that the app is actively connecting to the cloud database. -->
+      <div class="empty-state">Loading tasks from Neon Cloud...</div>
+    </div>
+
+  <!-- 🔒 Closes app-container -->
+  </div>
+
+  <!-- 💡 What this line does: Loads our frontend JavaScript script ('script.js') at the bottom of the body. -->
+  <!-- 🎯 Why it is supposed to be there: Ensures all HTML elements are loaded first so JavaScript can safely bind event listeners. -->
+  <script src="script.js"></script>
+
+<!-- 🔒 Closes body and html tags -->
+</body>
+</html>
