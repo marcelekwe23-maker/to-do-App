@@ -1,0 +1,15 @@
+[build]
+  publish = "public"
+  # 💡 What this line does: Tells Netlify to serve index.html, style.css, and script.js from 'public/'.
+  # 🎯 Why it is supposed to be there: Publishes your frontend to Netlify's fast Global CDN!
+
+  functions = "netlify/functions"
+  # 💡 What this line does: Tells Netlify where your backend serverless functions are located.
+  # 🎯 Why it is supposed to be there: Netlify automatically bundles api.js and its npm dependencies.
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  # 💡 What this line does: Silently rewrites any '/api/*' request to our Netlify Function (HTTP 200 = proxy, not a browser redirect).
+  # 🎯 Why it is supposed to be there: Keeps fetch('/api/todos') working on the exact same domain with Zero CORS errors!

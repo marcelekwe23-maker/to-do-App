@@ -14,9 +14,13 @@ const app = express();
 // 💡 What this line does: Initializes an Express application instance.
 // 🎯 Why it is supposed to be there: Acts as the central hub where all routes and middleware are registered.
 
+const router = express.Router();
+// 💡 What this line does: Creates a modular Express Router for our API endpoints.
+// 🎯 Why it is supposed to be there: Lets us mount the exact same routes at both '/api' (local) and '/.netlify/functions/api' (Netlify)!
+
 const PORT = process.env.PORT || 3000;
-// 💡 What this line does: Sets the network port, using Vercel's dynamic process.env.PORT or defaulting to 3000 locally.
-// 🎯 Why it is supposed to be there: Defines the computer's 'door number' where clients connect to reach the server.
+// 💡 What this line does: Sets the network port locally, defaulting to 3000.
+// 🎯 Why it is supposed to be there: Defines the computer's 'door number' when running locally with 'node server.js'.
 
 // 1. Middleware: Parse incoming JSON request bodies
 app.use(express.json());
@@ -31,8 +35,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 /* ==========================================================================
    ROUTE 1: GET /api/todos ➔ Fetch all todos
    ========================================================================== */
-app.get('/api/todos', async (req, res) => {
-// 💡 What this line does: Registers an HTTP GET route at '/api/todos'.
+router.get('/todos', async (req, res) => {
+// 💡 What this line does: Registers an HTTP GET route at '/todos' on our router.
 // 🎯 Why it is supposed to be there: Gives clients an endpoint to retrieve the list of chores.
 
   try {
@@ -66,8 +70,8 @@ app.get('/api/todos', async (req, res) => {
 /* ==========================================================================
    ROUTE 2: POST /api/todos ➔ Add new todo (title, body)
    ========================================================================== */
-app.post('/api/todos', async (req, res) => {
-// 💡 What this line does: Registers an HTTP POST route at '/api/todos'.
+router.post('/todos', async (req, res) => {
+// 💡 What this line does: Registers an HTTP POST route at '/todos' on our router.
 // 🎯 Why it is supposed to be there: Gives clients an endpoint to submit and save a new task.
 
   try {
@@ -116,8 +120,8 @@ app.post('/api/todos', async (req, res) => {
 /* ==========================================================================
    ROUTE 3: PUT /api/todos/:id ➔ Edit title, body, OR toggle status
    ========================================================================== */
-app.put('/api/todos/:id', async (req, res) => {
-// 💡 What this line does: Registers an HTTP PUT route with URL parameter ':id'.
+router.put('/todos/:id', async (req, res) => {
+// 💡 What this line does: Registers an HTTP PUT route with URL parameter ':id' on our router.
 // 🎯 Why it is supposed to be there: Gives clients an endpoint to update existing tasks.
 
   try {
@@ -173,8 +177,8 @@ app.put('/api/todos/:id', async (req, res) => {
 /* ==========================================================================
    ROUTE 4: DELETE /api/todos/:id ➔ Remove a task
    ========================================================================== */
-app.delete('/api/todos/:id', async (req, res) => {
-// 💡 What this line does: Registers an HTTP DELETE route with URL parameter ':id'.
+router.delete('/todos/:id', async (req, res) => {
+// 💡 What this line does: Registers an HTTP DELETE route with URL parameter ':id' on our router.
 // 🎯 Why it is supposed to be there: Gives clients an endpoint to delete tasks.
 
   try {
@@ -215,13 +219,21 @@ app.delete('/api/todos/:id', async (req, res) => {
 });
 // 🔒 Closes the DELETE /api/todos/:id route handler
 
-// Start server locally
-app.listen(PORT, () => {
-  console.log(`🚀 Server listening at http://localhost:${PORT}`);
-});
-// 💡 What this line does: Tells Express to start listening on the designated PORT.
-// 🎯 Why it is supposed to be there: Activates the server so it can receive incoming web requests.
+// Mount routes for BOTH local Express (/api) and Netlify Functions (/.netlify/functions/api)
+app.use('/api', router);
+app.use('/.netlify/functions/api', router);
+// 💡 What these lines do: Attach our router to both '/api' and '/.netlify/functions/api'.
+// 🎯 Why it is supposed to be there: Guarantees /api/todos works both locally and after Netlify's redirect!
+
+// Only start a local HTTP port when run directly (`node server.js`), NOT on Netlify:
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`🚀 Server listening at http://localhost:${PORT}`);
+  });
+}
+// 💡 What this line does: Starts the local HTTP server ONLY when you run 'node server.js' directly.
+// 🎯 Why it is supposed to be there: When Netlify imports server.js into a serverless function, it must NOT open a port!
 
 module.exports = app;
 // 💡 What this line does: Exports the Express app instance.
-// 🎯 Why it is supposed to be there: Required by Vercel serverless functions to run server.js in the cloud.
+// 🎯 Why it is supposed to be there: Required by netlify/functions/api.js to wrap Express with serverless-http.
