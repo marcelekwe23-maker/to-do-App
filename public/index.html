@@ -37,6 +37,32 @@
     <!-- 🔒 Closes the app-header banner -->
     </header>
 
+    <!-- 🔐 AUTH SECTION (Visible when logged out) -->
+    <section id="auth-section" class="todo-form-card">
+      <div class="auth-tabs">
+        <button type="button" class="filter-btn active" id="tab-login" onclick="switchAuthMode('login')">Login</button>
+        <button type="button" class="filter-btn" id="tab-register" onclick="switchAuthMode('register')">Sign Up</button>
+      </div>
+      <form id="auth-form">
+        <div class="input-group">
+          <label for="auth-email">Email Address *</label>
+          <input type="email" id="auth-email" placeholder="you@example.com" required />
+        </div>
+        <div class="input-group">
+          <label for="auth-password">Password (6+ chars) *</label>
+          <input type="password" id="auth-password" placeholder="••••••••" minlength="6" required />
+        </div>
+        <button type="submit" id="auth-submit-btn" class="primary-btn">🔐 Log In</button>
+      </form>
+    </section>
+
+    <!-- ✅ APP SECTION (Visible only when logged in) -->
+    <div id="app-section" style="display: none;">
+      <div class="user-bar">
+        <span>Signed in as <strong id="user-email-label"></strong></span>
+        <button type="button" class="logout-btn" onclick="logout()">Log Out</button>
+      </div>
+
     <!-- 💡 What this line does: Form allowing users to input and submit a new task. -->
     <!-- 🎯 Why it is supposed to be there: Captures user input and allows both clicking 'Add' and pressing Enter to submit. -->
     <form id="todo-form" class="todo-form-card">
@@ -50,7 +76,7 @@
 
         <!-- 💡 What this line does: Text input box where the user types what chore needs to be done. -->
         <!-- 🎯 Why it is supposed to be there: Collects the required task headline; marked 'required' to block empty submissions. -->
-        <input type="text" id="task-title" placeholder="e.g. Build Vercel Project" required autocomplete="off" />
+        <input type="text" id="task-title" placeholder="e.g. Build Netlify Project" required autocomplete="off" />
       </div>
 
       <!-- 💡 What this line does: Form group container for optional task notes/description. -->
@@ -62,7 +88,7 @@
 
         <!-- 💡 What this line does: Text input box where the user types descriptions, steps, or URLs. -->
         <!-- 🎯 Why it is supposed to be there: Collects detailed notes that populate the task's 'body' column in Neon. -->
-        <input type="text" id="task-body" placeholder="e.g. Deploy with vercel.json & test endpoints" autocomplete="off" />
+        <input type="text" id="task-body" placeholder="e.g. Deploy with netlify.toml & test endpoints" autocomplete="off" />
       </div>
 
       <!-- 💡 What this line does: Action button that submits the form. -->
@@ -103,6 +129,10 @@
 
   <!-- 💡 What this line does: Loads our frontend JavaScript script ('script.js') at the bottom of the body. -->
   <!-- 🎯 Why it is supposed to be there: Ensures all HTML elements are loaded first so JavaScript can safely bind event listeners. -->
+  </div>
+  <!-- 🔒 Closes #app-section and .app-container -->
+  </div>
+
   <script src="script.js"></script>
 
 <!-- 🔒 Closes body and html tags -->

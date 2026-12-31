@@ -1,38 +1,99 @@
-// Current global state
+// Auth & Todo state
+let authToken = localStorage.getItem('todo_token');
+let userEmail = localStorage.getItem('todo_email');
+let authMode = 'login';
 let todos = [];
-// 💡 What this line does: Creates an empty array variable to hold our task objects in browser memory.
-// 🎯 Why it is supposed to be there: Acts as the local cache so we can filter and re-render tasks quickly.
-
 let currentFilter = 'all';
-// 💡 What this line does: Stores which filter tab is active ('all', 'pending', or 'completed').
-// 🎯 Why it is supposed to be there: Tells the render function which tasks to show on screen.
 
-// On initial page load: fetch all todos
+function authHeaders(extra = {}) {
+  return { ...extra, Authorization: `Bearer ${authToken}` };
+}
+// 💡 Attaches our JWT token to every /api/todos request (GET, POST, PUT, DELETE)
+
 document.addEventListener('DOMContentLoaded', () => {
-// 💡 What this line does: Waits for the HTML document structure to finish loading.
-// 🎯 Why it is supposed to be there: Ensures buttons and lists exist before JavaScript tries to manipulate them.
-
-  loadTodos();
-  // 💡 What this line does: Calls our load function to fetch tasks from Neon.
-  // 🎯 Why it is supposed to be there: Populates the screen immediately when a visitor opens the app.
-
+  if (new URLSearchParams(window.location.search).get('verified')) {
+    showToast('Email verified! You can now log in. ✅', 'success');
+  }
   setupEventListeners();
-  // 💡 What this line does: Hooks up form submit and filter click listeners.
-  // 🎯 Why it is supposed to be there: Allows users to interact with buttons and forms.
+  updateAuthUI();
 });
-// 🔒 Closes the DOMContentLoaded listener
 
-/* ==========================================================================
-   1. FETCH: GET ALL TODOS
-   ========================================================================== */
-async function loadTodos() {
-// 💡 What this line does: Defines an asynchronous function to fetch tasks from Express.
-// 🎯 Why it is supposed to be there: Groups our task retrieval logic so we can call it anytime data changes.
+function updateAuthUI() {
+  const loggedIn = Boolean(authToken);
+  document.getElementById('auth-section').style.display = loggedIn ? 'none' : 'block';
+  document.getElementById('app-section').style.display = loggedIn ? 'block' : 'none';
+  if (loggedIn) {
+    document.getElementById('user-email-label').innerText = userEmail || '';
+    loadTodos();
+  }
+}
+
+function switchAuthMode(mode) {
+  authMode = mode;
+  document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+  document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+  document.getElementById('auth-submit-btn').innerText = mode === 'login' ? '🔐 Log In' : '✉️ Sign Up & Send Verification';
+}
+
+function logout() {
+  localStorage.removeItem('todo_token');
+  localStorage.removeItem('todo_email');
+  authToken = null;
+  userEmail = null;
+  todos = [];
+  updateAuthUI();
+}
+
+// Handle Login / Sign Up form submit with loading spinner + Invalid credentials alert
+document.getElementById('auth-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const btn = document.getElementById('auth-submit-btn');
+  const origText = btn.innerHTML;
+
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> ${authMode === 'login' ? 'Logging in...' : 'Creating account...'}`;
 
   try {
-    const response = await fetch('/api/todos');
-    // 💡 What this line does: Sends an HTTP GET request to our backend at '/api/todos'.
-    // 🎯 Why it is supposed to be there: Asks Express and Neon for the latest task data.
+    const endpoint = authMode === 'login' ? '/api/auth/login' : '/api/auth/register';
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      alert(data.error || 'Invalid credentials');
+      return;
+    }
+
+    if (authMode === 'register') {
+      showToast(data.message || 'Check your email to verify!', 'success');
+      switchAuthMode('login');
+    } else {
+      localStorage.setItem('todo_token', data.token);
+      localStorage.setItem('todo_email', data.email);
+      authToken = data.token;
+      userEmail = data.email;
+      updateAuthUI();
+    }
+  } catch (err) {
+    alert('Network error. Please try again.');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = origText;
+  }
+});
+
+/* ==========================================================================
+   1. FETCH: GET ALL TODOS (FOR LOGGED-IN USER ONLY)
+   ========================================================================== */
+async function loadTodos() {
+  try {
+    const response = await fetch('/api/todos', { headers: authHeaders() });
+    if (response.status === 401) return logout();
 
     if (!response.ok) throw new Error('Failed to fetch');
     // 💡 What this line does: Checks if the HTTP status was successful (200-299).
@@ -69,7 +130,7 @@ async function addTodo(title, body) {
   try {
     const response = await fetch('/api/todos', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ title, body })
     });
     // 💡 What this line does: Sends a POST request with headers and JSON-stringified title and body.
@@ -93,6 +154,7 @@ async function addTodo(title, body) {
     console.error('Error adding todo:', err);
   }
 }
+
 /* ==========================================================================
    3. FETCH: PUT TOGGLE STATUS ('pending' <-> 'completed')
    ========================================================================== */
@@ -104,7 +166,7 @@ async function toggleStatus(id, currentStatus) {
   try {
     await fetch(`/api/todos/${id}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ status: newStatus })
     });
     // 💡 What this line does: Sends a PUT request updating only the status field.
@@ -141,7 +203,7 @@ async function saveInlineEdit(id) {
   try {
     const response = await fetch(`/api/todos/${id}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ title: newTitle, body: newBody })
     });
     // 💡 What this line does: Sends a PUT request with the updated title and body to Express.
@@ -182,7 +244,7 @@ async function deleteTodo(id) {
 // 🎯 Why it is supposed to be there: Gives users the ability to delete unwanted or finished chores.
 
   try {
-    const response = await fetch(`/api/todos/${id}`, { method: 'DELETE' });
+    const response = await fetch(`/api/todos/${id}`, { method: 'DELETE', headers: authHeaders() });
     // 💡 What this line does: Calls the DELETE /api/todos/:id route on our Express server.
     // 🎯 Why it is supposed to be there: Permanently deletes the task row from Neon PostgreSQL.
 
@@ -277,6 +339,7 @@ function renderTodos() {
     </div>
   `).join('');
 }
+
 /* ==========================================================================
    7. INLINE EDIT SWITCHERS (View <-> Edit Mode)
    ========================================================================== */

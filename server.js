@@ -10,6 +10,13 @@ const sql = require('./database/db');
 // 💡 What this line does: Imports our Neon database query function from './database/db.js'.
 // 🎯 Why it is supposed to be there: Gives server.js the ability to execute SQL commands directly against Neon.
 
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
+const { sendVerificationEmail } = require('./utils/mailer');
+const auth = require('./middleware/auth');
+// 💡 Imports password hashing, JWT tokens, Nodemailer helper, and our auth middleware.
+
 const app = express();
 // 💡 What this line does: Initializes an Express application instance.
 // 🎯 Why it is supposed to be there: Acts as the central hub where all routes and middleware are registered.
@@ -33,17 +40,70 @@ app.use(express.static(path.join(__dirname, 'public')));
 // 🎯 Why it is supposed to be there: Allows browsers to load the frontend from the exact same origin, eliminating CORS issues!
 
 /* ==========================================================================
-   ROUTE 1: GET /api/todos ➔ Fetch all todos
+   AUTH ROUTES: Register, Verify Email (Nodemailer), & Login
    ========================================================================== */
-router.get('/todos', async (req, res) => {
-// 💡 What this line does: Registers an HTTP GET route at '/todos' on our router.
-// 🎯 Why it is supposed to be there: Gives clients an endpoint to retrieve the list of chores.
+router.post('/auth/register', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password || password.length < 6) {
+      return res.status(400).json({ error: 'Valid email & 6+ char password required' });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const verifyToken = crypto.randomBytes(32).toString('hex');
+
+    await sql`
+      INSERT INTO users (email, password_hash, verify_token)
+      VALUES (${email.trim().toLowerCase()}, ${passwordHash}, ${verifyToken})
+    `;
+
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    await sendVerificationEmail(email, `${baseUrl}/api/auth/verify?token=${verifyToken}`);
+
+    res.status(201).json({ message: 'Account created! Check your email to verify.' });
+  } catch (err) {
+    if (err.code === '23505') return res.status(409).json({ error: 'Email already registered' });
+    res.status(500).json({ error: 'Registration failed' });
+  }
+});
+
+router.get('/auth/verify', async (req, res) => {
+  const { token } = req.query;
+  const updated = await sql`
+    UPDATE users SET is_verified = true, verify_token = NULL
+    WHERE verify_token = ${token} RETURNING id
+  `;
+  if (updated.length === 0) return res.status(400).send('Invalid or expired verification link.');
+  res.redirect('/?verified=1');
+});
+
+router.post('/auth/login', async (req, res) => {
+  const { email, password } = req.body;
+  const users = await sql`SELECT * FROM users WHERE email = ${(email || '').trim().toLowerCase()}`;
+  const user = users[0];
+
+  if (!user || !(await bcrypt.compare(password || '', user.password_hash))) {
+    return res.status(401).json({ error: 'Invalid credentials' });
+  }
+  if (!user.is_verified) {
+    return res.status(403).json({ error: 'Please verify your email before logging in' });
+  }
+
+  const token = jwt.sign({ id: user.id, email: user.email }, process.env.JWT_SECRET, { expiresIn: '7d' });
+  res.json({ token, email: user.email });
+});
+
+/* ==========================================================================
+   ROUTE 1: GET /api/todos ➔ Fetch ONLY the logged-in user's todos
+   ========================================================================== */
+router.get('/todos', auth, async (req, res) => {
+// 💡 Notice 'auth' middleware runs first and gives us req.user.id!
 
   try {
   // 💡 What this line does: Starts a try block to handle database operations safely.
   // 🎯 Why it is supposed to be there: Catches network or SQL errors without crashing the entire server.
 
-    const todos = await sql`SELECT * FROM todos ORDER BY id DESC`;
+    const todos = await sql`SELECT * FROM todos WHERE user_id = ${req.user.id} ORDER BY id DESC`;
     // 💡 What this line does: Asynchronously executes the SQL SELECT query to grab all tasks, newest first.
     // 🎯 Why it is supposed to be there: Retrieves our tasks stored in Neon PostgreSQL cloud.
 
@@ -70,7 +130,7 @@ router.get('/todos', async (req, res) => {
 /* ==========================================================================
    ROUTE 2: POST /api/todos ➔ Add new todo (title, body)
    ========================================================================== */
-router.post('/todos', async (req, res) => {
+router.post('/todos', auth, async (req, res) => {
 // 💡 What this line does: Registers an HTTP POST route at '/todos' on our router.
 // 🎯 Why it is supposed to be there: Gives clients an endpoint to submit and save a new task.
 
@@ -90,8 +150,8 @@ router.post('/todos', async (req, res) => {
     // 🔒 Closes the validation if block
 
     const newTodo = await sql`
-      INSERT INTO todos (title, body, status)
-      VALUES (${title.trim()}, ${body ? body.trim() : ''}, 'pending')
+      INSERT INTO todos (user_id, title, body, status)
+      VALUES (${req.user.id}, ${title.trim()}, ${body ? body.trim() : ''}, 'pending')
       RETURNING *
     `;
     // 💡 What this line does: Inserts the new row into Neon with status 'pending' and returns the inserted row.
@@ -120,7 +180,7 @@ router.post('/todos', async (req, res) => {
 /* ==========================================================================
    ROUTE 3: PUT /api/todos/:id ➔ Edit title, body, OR toggle status
    ========================================================================== */
-router.put('/todos/:id', async (req, res) => {
+router.put('/todos/:id', auth, async (req, res) => {
 // 💡 What this line does: Registers an HTTP PUT route with URL parameter ':id' on our router.
 // 🎯 Why it is supposed to be there: Gives clients an endpoint to update existing tasks.
 
@@ -139,7 +199,7 @@ router.put('/todos/:id', async (req, res) => {
         title = COALESCE(${title !== undefined ? title.trim() : null}, title),
         body = COALESCE(${body !== undefined ? body.trim() : null}, body),
         status = COALESCE(${status !== undefined ? status : null}, status)
-      WHERE id = ${id}
+      WHERE id = ${id} AND user_id = ${req.user.id}
       RETURNING *
     `;
     // 💡 What this line does: Uses SQL COALESCE() to update whichever fields were passed while preserving the others.
@@ -177,7 +237,7 @@ router.put('/todos/:id', async (req, res) => {
 /* ==========================================================================
    ROUTE 4: DELETE /api/todos/:id ➔ Remove a task
    ========================================================================== */
-router.delete('/todos/:id', async (req, res) => {
+router.delete('/todos/:id', auth, async (req, res) => {
 // 💡 What this line does: Registers an HTTP DELETE route with URL parameter ':id' on our router.
 // 🎯 Why it is supposed to be there: Gives clients an endpoint to delete tasks.
 
@@ -186,7 +246,7 @@ router.delete('/todos/:id', async (req, res) => {
     // 💡 What this line does: Extracts the task ID from the URL parameters.
     // 🎯 Why it is supposed to be there: Tells Neon which specific task row to delete.
 
-    const result = await sql`DELETE FROM todos WHERE id = ${id} RETURNING id`;
+    const result = await sql`DELETE FROM todos WHERE id = ${id} AND user_id = ${req.user.id} RETURNING id`;
     // 💡 What this line does: Deletes the task row matching that ID from Neon.
     // 🎯 Why it is supposed to be there: Removes unwanted tasks permanently.
     
